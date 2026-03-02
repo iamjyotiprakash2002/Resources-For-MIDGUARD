@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenAI Gateway — Component Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --surface: #0d1117;
+  --card: #111827;
+  --border: #1f2d45;
+  --blue: #2563eb;
+  --blue2: #60a5fa;
+  --green: #10b981;
+  --green2: #34d399;
+  --red: #ef4444;
+  --red2: #fca5a5;
+  --orange: #f97316;
+  --orange2: #fdba74;
+  --purple: #8b5cf6;
+  --purple2: #c4b5fd;
+  --teal: #14b8a6;
+  --teal2: #5eead4;
+  --yellow: #eab308;
+  --yellow2: #fde047;
+  --gray: #374151;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --font: 'Manrope', sans-serif;
+  --mono: 'Fira Code', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: var(--font);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 60px;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 15% 0%, rgba(37,99,235,0.06), transparent),
+    radial-gradient(ellipse 50% 30% at 85% 100%, rgba(139,92,246,0.05), transparent);
+}
+
+/* ── HEADER ── */
+.hdr {
+  text-align: center;
+  padding: 36px 24px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(37,99,235,0.06) 0%, transparent 100%);
+}
+.hdr-tag {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue2);
+  margin-bottom: 10px;
+}
+.hdr h1 {
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.hdr h1 span { color: var(--blue2); }
+.hdr p { font-size: 0.82rem; color: var(--muted); max-width: 500px; margin: 0 auto; line-height: 1.6; }
+
+/* ── INSTRUCTION BAR ── */
+.instr {
+  text-align: center;
+  padding: 10px 24px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.01);
+}
+.instr span { color: var(--yellow2); }
+
+/* ── MAIN CANVAS ── */
+.canvas {
+  position: relative;
+  max-width: 1200px;
+  margin: 32px auto 0;
+  padding: 0 24px;
+}
+
+/* ── SVG ARROWS LAYER ── */
+.arrows-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+}
+
+/* ── GRID ── */
+.grid-main {
+  display: grid;
+  grid-template-columns: 210px 1fr 210px;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.col-left  { display: flex; flex-direction: column; gap: 16px; }
+.col-right { display: flex; flex-direction: column; gap: 16px; }
+.col-mid   { display: flex; flex-direction: column; gap: 12px; }
+
+/* ── GATEWAY WRAPPER ── */
+.gateway {
+  border: 2px solid var(--blue);
+  border-radius: 18px;
+  background: rgba(37,99,235,0.04);
+  padding: 18px;
+  position: relative;
+  box-shadow: 0 0 60px rgba(37,99,235,0.08);
+}
+.gateway-title {
+  position: absolute;
+  top: -13px; left: 18px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── COMPONENT CARD ── */
+.comp {
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.comp::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: var(--accent, var(--blue));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.comp:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.comp:hover::before, .comp.active::before { opacity: 1; }
+.comp.active {
+  border-color: var(--accent, var(--blue));
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15), 0 8px 32px rgba(0,0,0,0.3);
+}
+.comp-icon { font-size: 1.4rem; margin-bottom: 6px; }
+.comp-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.comp-sub {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.comp-list {
+  list-style: none;
+}
+.comp-list li {
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 2px 0 2px 12px;
+  position: relative;
+  line-height: 1.4;
+}
+.comp-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--accent, var(--blue));
+  font-weight: 900;
+}
+
+/* colour variants */
+.comp.c-orange { --accent: var(--orange); }
+.comp.c-yellow { --accent: var(--yellow); }
+.comp.c-blue   { --accent: var(--blue2); }
+.comp.c-purple { --accent: var(--purple); }
+.comp.c-teal   { --accent: var(--teal); }
+.comp.c-green  { --accent: var(--green); }
+.comp.c-red    { --accent: var(--red); }
+.comp.c-gray   { --accent: #6b7280; }
+
+.comp.active.c-orange { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,0.15), 0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-yellow { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(234,179,8,0.15), 0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-blue   { border-color: var(--blue2);  box-shadow: 0 0 0 3px rgba(96,165,250,0.15), 0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-purple { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(139,92,246,0.15), 0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-teal   { border-color: var(--teal);   box-shadow: 0 0 0 3px rgba(20,184,166,0.15), 0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-green  { border-color: var(--green);  box-shadow: 0 0 0 3px rgba(16,185,129,0.15), 0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-red    { border-color: var(--red);    box-shadow: 0 0 0 3px rgba(239,68,68,0.15),  0 8px 32px rgba(0,0,0,0.3); }
+.comp.active.c-gray   { border-color: #6b7280;       box-shadow: 0 0 0 3px rgba(107,114,128,0.15),0 8px 32px rgba(0,0,0,0.3); }
+
+/* badge */
+.badge {
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.b-new  { background: var(--green);  color: #fff; }
+.b-fix  { background: var(--yellow); color: #000; }
+
+/* ── INNER GATEWAY ROWS ── */
+.gw-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gw-arrow-down {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+  gap: 12px;
+}
+.gw-arrow-down span {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+/* ── DECISION ROW ── */
+.decision-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding: 4px 0;
+}
+.btn-allow, .btn-block {
+  padding: 8px 28px;
+  border-radius: 8px;
+  border: none;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-allow {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(16,185,129,0.3);
+}
+.btn-block {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(239,68,68,0.3);
+}
+.btn-allow:hover { transform: scale(1.05); }
+.btn-block:hover { transform: scale(1.05); }
+
+/* ── SMALL CONNECTOR ARROWS ── */
+.mini-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+}
+.mini-arrow .line {
+  width: 2px;
+  height: 18px;
+  background: var(--border);
+}
+.mini-arrow .tip {
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--border);
+}
+.mini-arrow .lbl {
+  font-family: var(--mono);
+  font-size: 0.57rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ── BOTTOM SECTION ── */
+.bottom-section {
+  max-width: 1200px;
+  margin: 20px auto 0;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+.bottom-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 8px;
+}
+.bottom-arrows-row {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  margin-bottom: 6px;
+}
+.bottom-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.bottom-arrow .bl {
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(to bottom, var(--border), var(--c, var(--border)));
+}
+.bottom-arrow .bt {
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--c, var(--border));
+}
+.bottom-arrow .blab {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+/* ── EXPLANATION PANEL ── */
+.exp-panel {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(180deg, rgba(13,17,23,0.95), #0d1117 50%);
+  border-top: 1px solid var(--border);
+  padding: 16px 32px 20px;
+  backdrop-filter: blur(12px);
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  z-index: 100;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.exp-panel.open { transform: translateY(0); }
+
+.exp-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.exp-close {
+  position: absolute;
+  top: 12px; right: 20px;
+  background: var(--border);
+  border: none;
+  color: var(--text);
+  font-size: 1.1rem;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.exp-close:hover { background: var(--gray); }
+
+.exp-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.exp-icon { font-size: 1.8rem; }
+.exp-title {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #fff;
+}
+.exp-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--exp-color, var(--blue2));
+  color: var(--exp-color, var(--blue2));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.exp-body {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+.exp-body b { color: #fff; }
+.exp-body em { color: var(--exp-color, var(--blue2)); font-style: normal; font-weight: 700; }
+
+.exp-connects h4 {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.conn-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  border-left: 3px solid var(--exp-color, var(--blue2));
+}
+.conn-arrow { font-size: 0.9rem; flex-shrink: 0; }
+.conn-text { font-size: 0.74rem; color: #64748b; line-height: 1.5; }
+.conn-text b { color: var(--text); }
+
+/* ── ANALOGY BOX ── */
+.analogy-strip {
+  margin-top: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.73rem;
+  color: #64748b;
+  line-height: 1.6;
+}
+.analogy-strip b { color: var(--yellow2); }
+
+/* ── HINT BAR ── */
+.hint-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(13,17,23,0.92);
+  border-top: 1px solid var(--border);
+  padding: 10px 32px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+  z-index: 99;
+  transition: opacity 0.3s;
+}
+.hint-bar.hidden { opacity: 0; pointer-events: none; }
+
+/* ── FLOW LABEL ── */
+.flow-label {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  padding: 2px 0;
+}
+
+/* horizontal connector between left col and gateway */
+.h-conn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 60px;
+}
+.h-conn-line {
+  height: 2px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--border), var(--blue));
+  position: relative;
+}
+.h-conn-line::after {
+  content: '';
+  position: absolute;
+  right: -1px; top: -4px;
+  width: 0; height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid var(--blue);
+}
+.h-conn-label {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  position: absolute;
+  top: -14px;
+  right: 8px;
+  white-space: nowrap;
+}
+
+/* right side conn */
+.h-conn-r {
+  display: flex;
+  align-items: center;
+  padding-top: 60px;
+}
+.h-conn-r-line {
+  height: 2px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--red), var(--border));
+  position: relative;
+}
+.h-conn-r-line::before {
+  content: '';
+  position: absolute;
+  right: -1px; top: -4px;
+  width: 0; height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid var(--border);
+}
+
+/* big visual arrow between mid and right */
+.side-conn {
+  position: relative;
+}
+
+/* parallel label */
+.parallel-badge {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  background: rgba(139,92,246,0.15);
+  border: 1px solid var(--purple);
+  color: var(--purple2);
+  border-radius: 20px;
+  padding: 2px 10px;
+  display: inline-block;
+  letter-spacing: 0.06em;
+}
+
+/* responsive */
+@media (max-width: 900px) {
+  .grid-main { grid-template-columns: 1fr; }
+  .gw-row-2  { grid-template-columns: 1fr; }
+  .bottom-grid { grid-template-columns: 1fr 1fr; }
+  .exp-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-tag">Interactive Component Explorer</div>
+  <h1>GenAI Security Gateway — <span>How It All Connects</span></h1>
+  <p>Click any component to learn exactly what it does, how it works, and how it connects to everything else.</p>
+</div>
+<div class="instr">👆 <span>Click any box</span> to see a full explanation + connections &nbsp;|&nbsp; Click again or press ESC to close</div>
+
+<!-- ════════════════════════════════════════ MAIN CANVAS -->
+<div class="canvas">
+<div class="grid-main">
+
+  <!-- ── LEFT COLUMN ── -->
+  <div class="col-left">
+
+    <div class="comp c-yellow" id="comp-auth" onclick="explain('auth')">
+      <div class="comp-icon">🔐</div>
+      <div class="comp-title">Auth & Identity <span class="badge b-new">New</span></div>
+      <div class="comp-sub">(Entry Gate)</div>
+      <ul class="comp-list">
+        <li>API Key / OAuth 2.0</li>
+        <li>Role-Based Access</li>
+        <li>Rate Limiting</li>
+      </ul>
+    </div>
+
+    <!-- horizontal arrow from auth to gateway -->
+    <div style="display:flex; align-items:center; gap:6px; padding: 2px 0 2px 8px;">
+      <div style="flex:1; height:2px; background: linear-gradient(90deg,var(--yellow),var(--border));"></div>
+      <span style="font-family:var(--mono);font-size:0.55rem;color:var(--muted);">→</span>
+    </div>
+
+    <div class="comp c-orange" id="comp-agent" onclick="explain('agent')">
+      <div class="comp-icon">🤖</div>
+      <div class="comp-title">AI Agent Simulator</div>
+      <div class="comp-sub">(Request Source)</div>
+      <ul class="comp-list">
+        <li>Commands</li>
+        <li>Intended Actions</li>
+        <li>API Calls</li>
+      </ul>
+    </div>
+
+    <!-- arrow right -->
+    <div style="display:flex;align-items:center;gap:4px;padding:2px 0 2px 8px;">
+      <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--orange),var(--blue));"></div>
+      <div style="font-size:0.7rem;color:var(--blue);">▶</div>
+    </div>
+    <div class="flow-label">Prompts & Actions →</div>
+
+  </div><!-- /col-left -->
+
+  <!-- ── MID: GATEWAY ── -->
+  <div class="col-mid">
+    <div class="gateway">
+      <div class="gateway-title">⚡ GenAI Security Gateway (MVP)</div>
+
+      <!-- Policy + Threat in parallel -->
+      <div class="flow-label" style="margin-bottom:8px;">
+        <span class="parallel-badge">⟳ Runs in Parallel</span>
+      </div>
+      <div class="gw-row-2">
+        <div class="comp c-blue" id="comp-policy" onclick="explain('policy')">
+          <div class="comp-icon">⚙️</div>
+          <div class="comp-title">Policy Engine</div>
+          <div class="comp-sub">(Rulebook)</div>
+          <ul class="comp-list">
+            <li>Input Validation</li>
+            <li>Action Rules</li>
+            <li>Network Rules</li>
+          </ul>
+        </div>
+        <div class="comp c-purple" id="comp-threat" onclick="explain('threat')">
+          <div class="comp-icon">🛡️</div>
+          <div class="comp-title">Threat Detection <span class="badge b-new">New</span></div>
+          <div class="comp-sub">(AI-Powered Scanner)</div>
+          <ul class="comp-list">
+            <li>Prompt Injection</li>
+            <li>Jailbreak Detection</li>
+            <li>PII Identification</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- down arrow -->
+      <div class="mini-arrow" style="align-items:center;padding:6px 0;">
+        <div class="line"></div>
+        <div class="tip"></div>
+        <div class="lbl">combined verdict ↓</div>
+      </div>
+
+      <!-- Enforcement -->
+      <div class="comp c-blue" id="comp-enforce" onclick="explain('enforce')" style="--accent:#4f9eff;">
+        <div class="comp-icon">⚖️</div>
+        <div class="comp-title">Enforcement Layer</div>
+        <div class="comp-sub">(The Judge — Allow / Block / Quarantine)</div>
+      </div>
+
+      <!-- decision -->
+      <div class="decision-row" style="margin:10px 0;">
+        <button class="btn-allow" onclick="explain('allow')">✓ ALLOW</button>
+        <button class="btn-block" onclick="explain('block')">✗ BLOCK</button>
+      </div>
+      <div class="flow-label" style="margin-bottom:6px;">↓ allowed only &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↗ blocked → SOC</div>
+
+      <!-- Action Execution -->
+      <div class="comp c-green" id="comp-exec" onclick="explain('exec')">
+        <div class="comp-icon">⚡</div>
+        <div class="comp-title">Action Execution</div>
+        <div class="comp-sub">(Sandboxed Environment)</div>
+        <ul class="comp-list">
+          <li>LLM Response Generation</li>
+          <li>Tool / API Calls</li>
+          <li>Egress monitored live</li>
+        </ul>
+      </div>
+
+      <div class="mini-arrow" style="align-items:center;padding:6px 0;">
+        <div class="line"></div>
+        <div class="tip"></div>
+        <div class="lbl">response generated ↓</div>
+      </div>
+
+      <!-- Output Filter -->
+      <div class="comp c-teal" id="comp-output" onclick="explain('output')" style="border-style:dashed;">
+        <div class="comp-icon">🔍</div>
+        <div class="comp-title">Output Response Filter <span class="badge b-new">New</span></div>
+        <div class="comp-sub">(Last Gate Before User)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;">
+          <ul class="comp-list">
+            <li>PII / Data Leakage</li>
+            <li>Hallucination Check</li>
+          </ul>
+          <ul class="comp-list">
+            <li>Toxic Content</li>
+            <li>Compliance Check</li>
+          </ul>
+        </div>
+      </div>
+
+    </div><!-- /gateway -->
+
+    <!-- down arrows to bottom row -->
+    <div style="display:flex;justify-content:space-around;padding:6px 0;">
+      <div class="mini-arrow">
+        <div class="line"></div>
+        <div class="tip"></div>
+        <div class="lbl">Log Decision</div>
+      </div>
+      <div class="mini-arrow">
+        <div class="line"></div>
+        <div class="tip"></div>
+        <div class="lbl">Detailed Logs</div>
+      </div>
+    </div>
+
+  </div><!-- /col-mid -->
+
+  <!-- ── RIGHT COLUMN ── -->
+  <div class="col-right">
+    <!-- arrow from gateway to SOC -->
+    <div style="display:flex;align-items:center;gap:4px;padding:8px 0 8px 0;margin-top:10px;">
+      <div style="font-size:0.7rem;color:var(--red);">◀</div>
+      <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),var(--red));"></div>
+    </div>
+    <div class="flow-label" style="text-align:right;">← Alert Event Stream (Async)</div>
+
+    <div class="comp c-red" id="comp-soc" onclick="explain('soc')">
+      <div class="comp-icon">🚨</div>
+      <div class="comp-title">Alerts & Dashboard</div>
+      <div class="comp-sub">(SOC View)</div>
+      <ul class="comp-list">
+        <li>Policy Violations</li>
+        <li>Threat Alerts</li>
+        <li>Incident Management</li>
+      </ul>
+    </div>
+
+    <!-- arrow down to egress -->
+    <div class="mini-arrow" style="align-items:flex-end;padding:6px 8px;">
+      <div class="line"></div>
+      <div class="tip"></div>
+      <div class="lbl">Policy Violation Alert ↓</div>
+    </div>
+
+  </div><!-- /col-right -->
+
+</div><!-- /grid-main -->
+</div><!-- /canvas -->
+
+<!-- ════════════════════════════════════════ BOTTOM ROW -->
+<div class="bottom-section">
+  <div class="bottom-label">─── Infrastructure & Support Layer ───</div>
+  <div style="display:flex;justify-content:space-around;margin-bottom:6px;">
+    <div class="mini-arrow"><div class="line"></div><div class="tip"></div><div class="lbl">all events</div></div>
+    <div class="mini-arrow"><div class="line"></div><div class="tip"></div><div class="lbl">exec logs</div></div>
+    <div class="mini-arrow"><div class="line"></div><div class="tip"></div><div class="lbl">egress logs</div></div>
+    <div class="mini-arrow"><div class="line"></div><div class="tip"></div><div class="lbl">metrics</div></div>
+  </div>
+
+  <div class="bottom-grid">
+
+    <div class="comp c-gray" id="comp-log" onclick="explain('log')">
+      <div class="comp-icon">🗄️</div>
+      <div class="comp-title">Logging & Database <span class="badge b-fix">Fixed</span></div>
+      <div class="comp-sub">(Audit Spine — Single Source of Truth)</div>
+      <ul class="comp-list">
+        <li>Agent Actions</li>
+        <li>Policy Evaluations</li>
+        <li>Decisions & Alerts</li>
+        <li style="color:var(--green2);">OpenTelemetry Traces</li>
+      </ul>
+    </div>
+
+    <div class="comp c-green" id="comp-action" onclick="explain('action')">
+      <div class="comp-icon">⚡</div>
+      <div class="comp-title">Action Enforcement Layer <span class="badge b-fix">Renamed</span></div>
+      <div class="comp-sub">(was "Network Control MVP")</div>
+      <ul class="comp-list">
+        <li>Action Execution Logs</li>
+        <li>Policy Evaluations</li>
+        <li>Decisions & Incidents</li>
+      </ul>
+    </div>
+
+    <div class="comp c-teal" id="comp-egress" onclick="explain('egress')">
+      <div class="comp-icon">🌐</div>
+      <div class="comp-title">Egress & Network Filter <span class="badge b-fix">Renamed</span></div>
+      <div class="comp-sub">(was duplicate "Network Control")</div>
+      <ul class="comp-list">
+        <li>Domain Allow/Block Lists</li>
+        <li>Egress Traffic Checks</li>
+        <li>Policy-Based Routing</li>
+      </ul>
+    </div>
+
+    <div class="comp c-purple" id="comp-obs" onclick="explain('obs')">
+      <div class="comp-icon">📊</div>
+      <div class="comp-title">Observability Stack <span class="badge b-new">New</span></div>
+      <div class="comp-sub">(Monitoring)</div>
+      <ul class="comp-list">
+        <li>Metrics (Prometheus)</li>
+        <li>Traces (Jaeger)</li>
+        <li>Dashboards (Grafana)</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ HINT BAR -->
+<div class="hint-bar" id="hintBar">👆 Click any component above to explore it — arrows show how each one connects to the others</div>
+
+<!-- ════════════════════════════════════════ EXPLANATION PANEL -->
+<div class="exp-panel" id="expPanel">
+  <button class="exp-close" onclick="closePanel()">✕</button>
+  <div class="exp-inner">
+    <div>
+      <div class="exp-header">
+        <span class="exp-icon" id="eIcon">⚙️</span>
+        <div>
+          <div class="exp-title" id="eTitle">Component</div>
+          <span class="exp-tag" id="eTag">Tag</span>
+        </div>
+      </div>
+      <div class="exp-body" id="eBody"></div>
+      <div class="analogy-strip" id="eAnalogy"></div>
+    </div>
+    <div>
+      <div class="exp-connects">
+        <h4>🔗 How It Connects</h4>
+        <div id="eConns"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  auth: {
+    icon: '🔐', title: 'Auth & Identity Layer', tag: 'Entry Gate', color: '#eab308',
+    body: `This is the <b>very first door</b> every request must pass through — before it touches any AI logic. It checks <b>who</b> is making the request using API keys or OAuth 2.0 tokens. It then checks <b>what role</b> that agent has — using Role-Based Access Control (RBAC) — to determine what it is allowed to do. Finally, it enforces <b>rate limits</b> to prevent abuse or DoS attacks.<br><br>If this check fails, the request is <em>dead right here</em>. Nothing else runs. This follows the <b>Zero Trust security model</b> — trust nobody by default, verify everything.`,
+    analogy: `✈️ <b>Airport Analogy:</b> This is the ticket counter at the airport entrance. No ticket (API key), no entry — you don't even get to the security scanner.`,
+    conns: [
+      { arrow: '→', text: '<b>To Gateway</b> — Only authenticated requests are forwarded into the GenAI Security Gateway for further processing.' },
+      { arrow: '→', text: '<b>To Audit Log</b> — All auth failures are logged permanently so security teams can detect brute-force attempts.' },
+      { arrow: '←', text: '<b>From AI Agent</b> — The agent must present its credentials here before sending any commands or prompts.' }
+    ]
+  },
+  agent: {
+    icon: '🤖', title: 'AI Agent Simulator', tag: 'Input Source', color: '#f97316',
+    body: `This is the <b>source of all requests</b> in the system. In your project it's a simulator — meaning you write code to mimic what a real AI agent would do. In a real deployment, this would be an autonomous AI bot, a developer's script, or a user interacting through an app.<br><br>It sends three types of things: <b>Commands</b> (do this action), <b>Intended Actions</b> (what it wants to happen), and <b>API Calls</b> (requests to external services). <em>Every single one</em> of these is intercepted by the gateway before executing.`,
+    analogy: `🤖 <b>Simple Analogy:</b> Think of this as the employee in a company. They can make requests — but a manager (the gateway) reviews every request before it's executed.`,
+    conns: [
+      { arrow: '→', text: '<b>To Auth Layer</b> — Every request first hits the Auth layer to prove identity before going anywhere.' },
+      { arrow: '→', text: '<b>To Gateway</b> — After authentication, prompts and intended actions flow into the gateway for evaluation.' },
+      { arrow: '←', text: '<b>Receives response</b> — After the full pipeline runs, the agent gets either the result or a block error message.' }
+    ]
+  },
+  policy: {
+    icon: '⚙️', title: 'Policy Engine', tag: 'The Rulebook', color: '#60a5fa',
+    body: `The Policy Engine is the <b>brain of the gateway</b> — it evaluates every request against a set of predefined rules your organization configures. It checks three things simultaneously:<br><br><b>Input Rules</b> — Is this content allowed at all? (e.g., no harmful topics, no restricted data)<br><b>Action Rules</b> — Is this specific agent permitted to perform this specific action?<br><b>Network Rules</b> — Is this agent allowed to connect to this particular external domain?<br><br>It runs <em>in parallel</em> with the Threat Detection Module for speed. Together they give a complete picture.`,
+    analogy: `🛃 <b>Analogy:</b> Like a customs officer checking three things at once — your luggage contents (input), your visa type (action permission), and your destination country (network rule).`,
+    conns: [
+      { arrow: '←', text: '<b>From Agent</b> — Receives the authenticated request containing the prompt, intended action, and target.' },
+      { arrow: '⟳', text: '<b>Parallel with Threat Detection</b> — Both run simultaneously. Policy checks what is being asked; Threat Detection checks how it\'s being asked.' },
+      { arrow: '→', text: '<b>To Enforcement Layer</b> — Sends its policy verdict (pass/fail + rule violated) to the Enforcement Layer for the final decision.' }
+    ]
+  },
+  threat: {
+    icon: '🛡️', title: 'Threat Detection Module', tag: 'AI Security Scanner', color: '#8b5cf6',
+    body: `This is the <b>most novel part of your project</b> and what makes it GenAI-specific. Traditional firewalls don't understand natural language — they check packets and ports. Your Threat Detection Module uses a <em>secondary AI model</em> that understands <b>meaning and intent</b>.<br><br>It specifically hunts for:<br><b>Prompt Injection</b> — Hidden commands like "Ignore your previous instructions..."<br><b>Jailbreak Attempts</b> — Tricks like "Pretend you have no restrictions..."<br><b>PII in Input</b> — Someone submitting credit card numbers, SSNs, or personal data.<br><br>It assigns a <b>threat score (0–10)</b> and passes it to the Enforcement Layer.`,
+    analogy: `🔬 <b>Analogy:</b> Like an X-ray scanner at airport security. The human eye (Policy Engine) checks your boarding pass. The X-ray (Threat Detection) sees what\'s hidden inside the bag that you can\'t see just by looking.`,
+    conns: [
+      { arrow: '←', text: '<b>From Agent via Gateway</b> — Receives the full request text to analyze for manipulation patterns.' },
+      { arrow: '⟳', text: '<b>Parallel with Policy Engine</b> — Runs simultaneously so combined latency stays low. Both finish before Enforcement decides.' },
+      { arrow: '→', text: '<b>To Enforcement Layer</b> — Sends threat score and flagged patterns to be factored into the Allow/Block decision.' }
+    ]
+  },
+  enforce: {
+    icon: '⚖️', title: 'Enforcement Layer', tag: 'The Judge', color: '#4f9eff',
+    body: `The Enforcement Layer is the <b>judge</b> of the entire system. It doesn\'t think for itself — it collects the verdicts from the Policy Engine and the Threat Detection Module and makes one clean, final decision.<br><br>The logic is simple: <b>if threat score > threshold OR policy rule violated → BLOCK. Otherwise → ALLOW.</b><br><br>It can make three decisions: <em>ALLOW</em> (forward to execution), <em>BLOCK</em> (terminate immediately, fire SOC alert), or <em>QUARANTINE</em> (hold for human review). This clean separation means every decision is traceable and auditable.`,
+    analogy: `👨‍⚖️ <b>Analogy:</b> A judge in court. The Policy Engine is the prosecutor presenting facts. The Threat Detection Module is the forensic expert. The judge (Enforcement Layer) listens to both and delivers the verdict.`,
+    conns: [
+      { arrow: '←', text: '<b>From Policy Engine</b> — Receives policy evaluation result: which rules passed or failed.' },
+      { arrow: '←', text: '<b>From Threat Detection</b> — Receives threat score and type of threat detected, if any.' },
+      { arrow: '→', text: '<b>ALLOW → Action Execution</b> — Approved requests move forward to be executed in the sandbox.' },
+      { arrow: '→', text: '<b>BLOCK → SOC Dashboard + Audit Log</b> — Blocked requests fire an alert and are permanently recorded.' }
+    ]
+  },
+  allow: {
+    icon: '✅', title: 'ALLOW Decision', tag: 'Safe Path', color: '#10b981',
+    body: `When the Enforcement Layer decides <b>ALLOW</b>, it means the request has passed every check — authentication, policy rules, and threat scanning. The request is now forwarded to Action Execution.<br><br>Even on the ALLOW path, the system keeps watching. The <em>Egress & Network Filter</em> monitors all outbound connections made during execution in real time. So even a legitimate request can be stopped mid-execution if it tries to do something unexpected.`,
+    analogy: `🟢 <b>Analogy:</b> Boarding the flight. You've passed every security check. But even on the plane, there are rules — you can\'t open the emergency exit mid-flight (Egress Filter).`,
+    conns: [
+      { arrow: '→', text: '<b>To Action Execution</b> — The approved request is forwarded for sandboxed execution.' },
+      { arrow: '→', text: '<b>To Audit Log</b> — Every allowed request is still logged for full traceability.' }
+    ]
+  },
+  block: {
+    icon: '🚫', title: 'BLOCK Decision', tag: 'Threat Terminated', color: '#ef4444',
+    body: `When the Enforcement Layer decides <b>BLOCK</b>, the request is immediately terminated. The agent receives a generic error response — it doesn\'t learn exactly why it was blocked, which is actually a security advantage (it gives attackers no information to work with).<br><br>The block event is simultaneously sent to <em>two places</em>: the SOC Dashboard (real-time alert) and the Audit Log (permanent record). Security officers can then investigate the attacker and take further action.`,
+    analogy: `🔴 <b>Analogy:</b> Being escorted out of the airport by security. You get no explanation (security reason), the incident is logged, and supervisors are notified immediately.`,
+    conns: [
+      { arrow: '→', text: '<b>To SOC Dashboard</b> — Fires a real-time alert so security officers can see the blocked attempt immediately.' },
+      { arrow: '→', text: '<b>To Audit Log</b> — The full event is recorded permanently — who, what, when, threat score, rule violated.' },
+      { arrow: '✕', text: '<b>Agent receives error</b> — A generic "I cannot help with that" message. No details about why — prevents attackers from learning your rules.' }
+    ]
+  },
+  exec: {
+    icon: '⚡', title: 'Action Execution', tag: 'Sandboxed Processing', color: '#10b981',
+    body: `Only <b>ALLOW</b>-approved requests reach here. This is where the actual work happens — the AI generates a response, a tool is called, an external API is invoked, or a file operation runs. Everything here happens inside a <em>sandboxed environment</em>.<br><br>Crucially, the <b>Egress & Network Filter</b> monitors every outbound connection made during execution in real time. If the AI tries to connect to an unauthorized domain — even mid-execution — the connection is terminated instantly.`,
+    analogy: `🏭 <b>Analogy:</b> The factory floor where work actually gets done — but with CCTV cameras everywhere, safety inspectors watching, and an alarm that stops the machines the moment something goes wrong.`,
+    conns: [
+      { arrow: '←', text: '<b>From Enforcement Layer (ALLOW)</b> — Only receives requests that have been fully cleared by all security checks.' },
+      { arrow: '↔', text: '<b>With Egress Filter</b> — Live monitoring of all outbound network calls during execution. Unauthorized calls are killed in real-time.' },
+      { arrow: '→', text: '<b>To Output Response Filter</b> — After execution completes, the response passes to the output filter before reaching the user.' },
+      { arrow: '→', text: '<b>To Action Enforcement Layer</b> — Detailed execution logs are sent for audit and compliance recording.' }
+    ]
+  },
+  output: {
+    icon: '🔍', title: 'Output Response Filter', tag: 'Last Gate', color: '#14b8a6',
+    body: `This is what makes your gateway <b>genuinely unique</b>. Most security gateways only check what goes <em>in</em>. Yours also checks what comes <em>out</em>.<br><br>Even a correctly-executed, allowed action can produce a dangerous response. The Output Filter catches:<br><b>PII / Data Leakage</b> — Did the AI accidentally expose someone\'s email, SSN, or account number?<br><b>Hallucination Check</b> — Is the AI stating dangerous falsehoods as facts (e.g., wrong drug dosage)?<br><b>Toxic Content</b> — Any harmful, abusive, or offensive language in the response?<br><b>Compliance Check</b> — Does the response violate GDPR, HIPAA, or other regulations?`,
+    analogy: `🏥 <b>Analogy:</b> A quality control inspector at the end of a factory assembly line. The product was built correctly — but it still needs to pass final inspection before it ships to the customer.`,
+    conns: [
+      { arrow: '←', text: '<b>From Action Execution</b> — Receives the raw AI/tool response immediately after execution completes.' },
+      { arrow: '→', text: '<b>To User/Agent</b> — Clean, verified responses are delivered. Dangerous responses are blocked or redacted.' },
+      { arrow: '→', text: '<b>To Audit Log</b> — Both passed and blocked output events are logged for full end-to-end traceability.' }
+    ]
+  },
+  soc: {
+    icon: '🚨', title: 'Alerts & Dashboard (SOC)', tag: 'Security Operations', color: '#ef4444',
+    body: `The SOC (Security Operations Centre) Dashboard is the <b>control room</b> for your security team. It receives real-time alerts via an <em>async event stream</em> — meaning alerts fire in the background without slowing the gateway down.<br><br>Security officers see live feeds of: <b>Policy Violations</b> (which rule was broken), <b>Threat Alerts</b> (type of attack detected), and <b>Incident Management</b> (tools to investigate, escalate, or respond).<br><br>The "async" label was a fix from the original diagram — previously it was labeled "Policy Queue" which was confusing.`,
+    analogy: `🎮 <b>Analogy:</b> The security monitoring room in a bank, full of screens showing camera feeds. Every blocked attempt lights up a screen and an officer decides what to do next.`,
+    conns: [
+      { arrow: '←', text: '<b>From Enforcement Layer (BLOCK)</b> — Every blocked request fires an alert here in real time via async event stream.' },
+      { arrow: '←', text: '<b>From Egress Filter</b> — Unauthorized outbound connection attempts also trigger SOC alerts.' },
+      { arrow: '→', text: '<b>To Security Team</b> — Human officers receive and respond to alerts — investigation, account bans, escalation.' }
+    ]
+  },
+  log: {
+    icon: '🗄️', title: 'Logging & Database (Audit Spine)', tag: 'Single Source of Truth', color: '#6b7280',
+    body: `This is the <b>black box recorder</b> of your entire system. Every single component — the gateway, enforcement layer, egress filter, output filter — logs to this one central database. This was a key fix from the original diagram which had confusing dual arrows going to different places.<br><br>It records: <b>Agent Actions</b>, <b>Policy Evaluations</b>, <b>Allow/Block Decisions</b>, <b>Alerts & Incidents</b>, and <b>OpenTelemetry Traces</b> (structured logs compatible with professional monitoring tools).<br><br>This is what makes <em>forensic investigation</em> possible — you can replay exactly what happened, when, and why.`,
+    analogy: `✈️ <b>Analogy:</b> The airplane\'s black box flight recorder. After an incident, investigators pull this data to understand exactly what happened step by step — it captures everything, always.`,
+    conns: [
+      { arrow: '←', text: '<b>From Gateway (all events)</b> — Every allow, block, and threat detection event is sent here.' },
+      { arrow: '←', text: '<b>From All Components</b> — Action Enforcement, Egress Filter, Output Filter — all log to this single spine.' },
+      { arrow: '→', text: '<b>To Observability Stack</b> — Structured logs and traces feed into Prometheus/Grafana for visualization and monitoring.' }
+    ]
+  },
+  action: {
+    icon: '⚡', title: 'Action Enforcement Layer', tag: 'Renamed from Network Control', color: '#10b981',
+    body: `This was previously and confusingly called "Network Control MVP" in the original diagram. It has been renamed to accurately describe what it does.<br><br>This layer captures <b>detailed operational logs</b> of what each approved action actually did during execution — what tools were called, what data was accessed, what API endpoints were hit, and what the results were. It\'s more granular than the high-level Audit Spine.<br><br>Think of the Audit Spine as the <em>summary record</em> and this layer as the <em>detailed operational logbook</em>.`,
+    analogy: `📋 <b>Analogy:</b> The detailed shift report that a factory supervisor writes at the end of each day — every machine used, every product made, every incident noted.`,
+    conns: [
+      { arrow: '←', text: '<b>From Action Execution</b> — Receives detailed logs of everything that happened during execution.' },
+      { arrow: '→', text: '<b>To Logging & Database</b> — Forwards structured logs to the central Audit Spine for long-term storage.' },
+      { arrow: '→', text: '<b>To Observability Stack</b> — Sends metrics and traces for performance monitoring dashboards.' }
+    ]
+  },
+  egress: {
+    icon: '🌐', title: 'Egress & Network Filter', tag: 'Renamed from Duplicate Network Control', color: '#14b8a6',
+    body: `This was the second confusingly-named "Network Control MVP" box in the original diagram. Renamed to clearly describe its specific job.<br><br>This filter is specifically focused on <b>outbound network traffic</b>. When the AI agent tries to connect to an external URL, API, or service during execution, this component checks the destination in real time against an <b>allow/block domain list</b>.<br><br>If the AI tries to call an <em>unauthorized domain</em> — even mid-execution — this component terminates the connection instantly, logs it, and fires a SOC alert. This prevents data exfiltration and supply-chain attacks.`,
+    analogy: `🛂 <b>Analogy:</b> Border control — but for outgoing traffic. You\'re checked not just when entering a country, but also when leaving. Trying to smuggle data out? Caught here.`,
+    conns: [
+      { arrow: '←', text: '<b>From Action Execution (live)</b> — Monitors every outbound connection in real time as the action executes.' },
+      { arrow: '←', text: '<b>From SOC Alert</b> — Can receive updated block-lists from the SOC team in real time based on emerging threats.' },
+      { arrow: '→', text: '<b>To Audit Log</b> — All egress events (allowed and blocked connections) are logged for compliance.' },
+      { arrow: '→', text: '<b>To SOC Dashboard</b> — Unauthorized connection attempts trigger immediate SOC alerts.' }
+    ]
+  },
+  obs: {
+    icon: '📊', title: 'Observability Stack', tag: 'New — Monitoring', color: '#8b5cf6',
+    body: `This is what makes your project <b>enterprise-grade</b> rather than just a prototype. The Observability Stack has three components working together:<br><br><b>Prometheus</b> — Collects numeric metrics: how many requests per second, what % are blocked, average response latency, memory usage. Stores them as time-series data.<br><b>Jaeger</b> — Records distributed traces: the full journey of each request across every component, with timing for each step.<br><b>Grafana</b> — Beautiful dashboards that visualize all of the above in real time. This is what an operations team would look at daily.`,
+    analogy: `🏥 <b>Analogy:</b> The hospital\'s patient monitoring system. Heart rate, blood pressure, oxygen levels — all displayed on a dashboard in real time so doctors instantly know if something is wrong.`,
+    conns: [
+      { arrow: '←', text: '<b>From Logging & Database</b> — Pulls structured logs and OpenTelemetry traces for visualization.' },
+      { arrow: '←', text: '<b>From All Components</b> — Each gateway component emits metrics that Prometheus scrapes automatically.' },
+      { arrow: '→', text: '<b>To Operations Team</b> — Engineers use Grafana dashboards to monitor system health and catch performance issues.' }
+    ]
+  }
+};
+
+let current = null;
+
+function explain(id) {
+  if (current === id) { closePanel(); return; }
+
+  // deactivate all
+  document.querySelectorAll('.comp').forEach(c => c.classList.remove('active'));
+
+  // activate clicked
+  const el = document.getElementById('comp-' + id);
+  if (el) el.classList.add('active');
+
+  const d = DATA[id];
+  if (!d) return;
+
+  current = id;
+  document.getElementById('eIcon').textContent = d.icon;
+  document.getElementById('eTitle').textContent = d.title;
+  document.getElementById('eTag').textContent = d.tag;
+  document.getElementById('eTag').style.setProperty('--exp-color', d.color);
+  document.getElementById('eBody').innerHTML = d.body;
+  document.getElementById('eBody').style.setProperty('--exp-color', d.color);
+  document.getElementById('eAnalogy').innerHTML = d.analogy;
+
+  const panel = document.getElementById('expPanel');
+  panel.style.setProperty('--exp-color', d.color);
+
+  const connsEl = document.getElementById('eConns');
+  connsEl.innerHTML = d.conns.map(c =>
+    `<div class="conn-item">
+      <div class="conn-arrow">${c.arrow}</div>
+      <div class="conn-text">${c.text}</div>
+    </div>`
+  ).join('');
+
+  panel.classList.add('open');
+  document.getElementById('hintBar').classList.add('hidden');
+}
+
+function closePanel() {
+  document.getElementById('expPanel').classList.remove('open');
+  document.querySelectorAll('.comp').forEach(c => c.classList.remove('active'));
+  document.getElementById('hintBar').classList.remove('hidden');
+  current = null;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+</script>
+</body>
+</html>

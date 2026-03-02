@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIDGUARD — Project Specifications</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #04070d;
+  --bg2:     #060c16;
+  --panel:   #080f1c;
+  --card:    #0b1525;
+  --card2:   #0d1a2e;
+  --border:  #112035;
+  --border2: #162840;
+  --blue:    #1a7aff;
+  --blue2:   #5ba4ff;
+  --blue3:   #a8cdff;
+  --blue-bg: rgba(26,122,255,0.07);
+  --green:   #00e87a;
+  --green2:  #00c466;
+  --green3:  #4dffaa;
+  --green-bg:rgba(0,232,122,0.07);
+  --red:     #ff3b3b;
+  --red2:    #ff7070;
+  --red-bg:  rgba(255,59,59,0.07);
+  --orange:  #ff8c00;
+  --orange2: #ffb347;
+  --orange-bg:rgba(255,140,0,0.07);
+  --purple:  #9b59ff;
+  --purple2: #c49aff;
+  --purple-bg:rgba(155,89,255,0.07);
+  --teal:    #00d4c8;
+  --teal2:   #5eead4;
+  --teal-bg: rgba(0,212,200,0.07);
+  --gold:    #f59e0b;
+  --gold2:   #fcd34d;
+  --gold-bg: rgba(245,158,11,0.07);
+  --text:    #c8d8f0;
+  --text2:   #8aa8d0;
+  --muted:   #3a5578;
+  --font:    'Geist', sans-serif;
+  --mono:    'Geist Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  font-family: var(--font);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 60% 30% at 10% 5%, rgba(26,122,255,0.05), transparent),
+    radial-gradient(ellipse 40% 25% at 90% 90%, rgba(0,212,200,0.04), transparent);
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* MASTHEAD */
+.masthead {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 36px 56px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.masthead::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--green));
+}
+.masthead::after {
+  content: 'MIDGUARD';
+  position: absolute;
+  right: -10px; top: -18px;
+  font-family: var(--mono);
+  font-size: 8rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.02);
+  letter-spacing: -4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mh-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.mh-eyebrow::before { content:''; width:20px; height:1px; background:var(--blue); }
+.mh-title {
+  font-family: var(--mono);
+  font-size: clamp(1.8rem,4vw,3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.mh-title .accent { color: var(--blue2); }
+.mh-full { font-size: 0.78rem; color: var(--text2); margin-bottom: 6px; font-weight: 300; letter-spacing: 0.02em; }
+.mh-full b { color: var(--text); font-weight: 600; }
+.mh-sub { font-size: 0.75rem; color: var(--muted); max-width: 560px; line-height: 1.65; margin-top: 8px; }
+.mh-tags { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 18px; }
+.mh-tag {
+  font-family: var(--mono); font-size: 0.55rem;
+  padding: 3px 10px; border: 1px solid var(--border2);
+  border-radius: 20px; color: var(--muted); letter-spacing: 0.06em;
+}
+
+/* NAV TABS */
+.nav-tabs {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0 56px;
+  display: flex; gap: 0; overflow-x: auto;
+  position: sticky; top: 0; z-index: 100;
+}
+.tab {
+  font-family: var(--mono); font-size: 0.65rem;
+  letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500;
+  padding: 14px 20px 12px; cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--muted); transition: all 0.2s; white-space: nowrap;
+  display: flex; align-items: center; gap: 7px;
+}
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--blue2); border-bottom-color: var(--blue); }
+.tab-count {
+  background: var(--border); color: var(--muted);
+  padding: 1px 6px; border-radius: 10px; font-size: 0.52rem;
+}
+.tab.active .tab-count { background: rgba(26,122,255,0.2); color: var(--blue2); }
+
+/* CONTENT */
+.content { max-width: 1120px; margin: 0 auto; padding: 36px 56px 80px; }
+.section { display: none; }
+.section.active { display: block; animation: fadein 0.22s ease; }
+@keyframes fadein { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* section intro */
+.section-intro {
+  margin-bottom: 28px; padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.si-left h2 {
+  font-family: var(--mono); font-size: 1.3rem; font-weight: 700;
+  letter-spacing: -0.03em; color: #fff; margin-bottom: 6px;
+}
+.si-left p { font-size: 0.76rem; color: var(--muted); line-height: 1.65; max-width: 520px; }
+.si-stat { text-align: right; flex-shrink: 0; }
+.si-stat .ss-num { font-family: var(--mono); font-size: 2.8rem; font-weight: 700; color: var(--blue2); line-height: 1; }
+.si-stat .ss-label { font-family: var(--mono); font-size: 0.55rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+
+/* spec grid */
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.spec-grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+/* spec card */
+.spec-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.spec-card:hover { border-color: var(--border2); box-shadow: 0 4px 28px rgba(0,0,0,0.3); }
+.sc-top {
+  padding: 16px 18px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 12px; position: relative;
+}
+.sc-top::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent-color, var(--blue)); opacity: 0.5;
+}
+.sc-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; flex-shrink: 0;
+  border: 1px solid var(--border2); background: var(--card2);
+}
+.sc-meta { flex: 1; }
+.sc-name { font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.sc-version { font-family: var(--mono); font-size: 0.56rem; color: var(--muted); letter-spacing: 0.05em; }
+.sc-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.badge {
+  font-family: var(--mono); font-size: 0.5rem;
+  padding: 2px 7px; border-radius: 4px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid;
+}
+.sc-body { padding: 14px 18px; }
+.sc-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.sc-row:last-child { margin-bottom: 0; }
+.sc-label {
+  font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  width: 66px; flex-shrink: 0; padding-top: 2px;
+}
+.sc-val { font-size: 0.74rem; color: var(--text2); line-height: 1.6; flex: 1; }
+.sc-val b { color: var(--text); font-weight: 600; }
+
+/* purpose block */
+.purpose-block {
+  background: var(--card2); border-left: 2px solid var(--accent-color, var(--blue));
+  padding: 10px 13px; border-radius: 0 8px 8px 0; margin-top: 10px;
+}
+.pb-label {
+  font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent-color, var(--blue));
+  margin-bottom: 5px; font-weight: 700;
+}
+.pb-text { font-size: 0.72rem; color: var(--text2); line-height: 1.65; }
+.pb-text b { color: var(--text); font-weight: 600; }
+
+/* why block */
+.why-block {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 12px; margin-top: 8px;
+}
+.why-label { font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.why-text { font-size: 0.7rem; color: var(--muted); line-height: 1.6; }
+
+/* divider */
+.spec-divider {
+  font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 26px 0 13px; display: flex; align-items: center; gap: 12px;
+}
+.spec-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* hardware table */
+.hw-table {
+  width: 100%; border-collapse: collapse; background: var(--card);
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+}
+.hw-table thead th {
+  font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); padding: 11px 16px;
+  text-align: left; background: var(--card2); border-bottom: 1px solid var(--border);
+}
+.hw-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+.hw-table tbody tr:last-child { border-bottom: none; }
+.hw-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.hw-table td { padding: 11px 16px; font-size: 0.74rem; color: var(--text2); vertical-align: top; line-height: 1.5; }
+.hw-table td:first-child { font-weight: 700; color: var(--text); }
+.hw-table td:last-child { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+
+/* algo cards */
+.algo-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+.algo-card:hover { border-color: var(--border2); }
+.algo-header {
+  padding: 15px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px; background: var(--card2);
+}
+.algo-num { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: var(--border2); line-height: 1; width: 36px; flex-shrink: 0; }
+.algo-title { font-size: 0.88rem; font-weight: 700; color: #fff; }
+.algo-sub { font-family: var(--mono); font-size: 0.58rem; color: var(--muted); margin-top: 3px; letter-spacing: 0.04em; }
+.algo-body { padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ab-label { font-family: var(--mono); font-size: 0.54rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.ab-text { font-size: 0.73rem; color: var(--text2); line-height: 1.65; }
+.ab-text b { color: var(--text); font-weight: 600; }
+
+/* steps */
+.steps { display: flex; flex-direction: column; gap: 0; margin-top: 4px; }
+.step-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+  font-size: 0.71rem; color: var(--text2); line-height: 1.5;
+}
+.step-item:last-child { border-bottom: none; }
+.step-n {
+  font-family: var(--mono); font-size: 0.58rem; font-weight: 700;
+  color: var(--bg); background: var(--blue);
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+/* color accents */
+.c-blue   { --accent-color: var(--blue2); }
+.c-green  { --accent-color: var(--green2); }
+.c-orange { --accent-color: var(--orange2); }
+.c-purple { --accent-color: var(--purple2); }
+.c-red    { --accent-color: var(--red2); }
+.c-teal   { --accent-color: var(--teal2); }
+.c-gold   { --accent-color: var(--gold2); }
+
+.b-blue   { background:var(--blue-bg);   color:var(--blue2);   border-color:rgba(26,122,255,0.25); }
+.b-green  { background:var(--green-bg);  color:var(--green3);  border-color:rgba(0,232,122,0.25); }
+.b-orange { background:var(--orange-bg); color:var(--orange2); border-color:rgba(255,140,0,0.25); }
+.b-purple { background:var(--purple-bg); color:var(--purple2); border-color:rgba(155,89,255,0.25); }
+.b-red    { background:var(--red-bg);    color:var(--red2);    border-color:rgba(255,59,59,0.25); }
+.b-teal   { background:var(--teal-bg);   color:var(--teal2);   border-color:rgba(0,212,200,0.25); }
+.b-gold   { background:var(--gold-bg);   color:var(--gold2);   border-color:rgba(245,158,11,0.25); }
+.b-dark   { background:var(--border);    color:var(--muted);   border-color:var(--border2); }
+
+@media (max-width:900px){
+  .masthead,.nav-tabs,.content{padding-left:20px;padding-right:20px}
+  .spec-grid,.spec-grid.triple,.algo-body{grid-template-columns:1fr}
+  .section-intro{flex-direction:column}
+  .si-stat{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="mh-eyebrow">B.Tech Final Year Project — Technical Specifications</div>
+  <div class="mh-title">MID<span class="accent">GUARD</span></div>
+  <div class="mh-full">
+    <b>M</b>iddleware &nbsp;<b>I</b>ntelligent &nbsp;<b>D</b>efense &nbsp;<b>G</b>ateway &nbsp;for &nbsp;<b>U</b>ser-<b>A</b>gent &nbsp;<b>R</b>equest &nbsp;<b>D</b>efense
+  </div>
+  <div class="mh-sub">Complete Software, Hardware, Algorithms, Methods, Tools and Technologies specification for the security middleware sitting between human users and AI agents.</div>
+  <div class="mh-tags">
+    <span class="mh-tag">Software · 8 specs</span>
+    <span class="mh-tag">Hardware · 6 specs</span>
+    <span class="mh-tag">Algorithms · 7 methods</span>
+    <span class="mh-tag">Tools · 10 technologies</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-tabs">
+  <div class="tab active" onclick="showTab('software',this)">⚙️ Software <span class="tab-count">8</span></div>
+  <div class="tab" onclick="showTab('hardware',this)">🖥️ Hardware <span class="tab-count">6</span></div>
+  <div class="tab" onclick="showTab('algorithms',this)">🧠 Algorithms &amp; Methods <span class="tab-count">7</span></div>
+  <div class="tab" onclick="showTab('tools',this)">🔧 Tools &amp; Technologies <span class="tab-count">10</span></div>
+</div>
+
+<div class="content">
+
+<!-- ══ SOFTWARE ══ -->
+<div id="sec-software" class="section active">
+  <div class="section-intro">
+    <div class="si-left">
+      <h2>Software Specifications</h2>
+      <p>Core software components, frameworks, and libraries that form the MIDGUARD security pipeline. Each is chosen for performance, security maturity, and direct fit to the human↔AI gateway use case.</p>
+    </div>
+    <div class="si-stat"><div class="ss-num">8</div><div class="ss-label">Core Software</div></div>
+  </div>
+
+  <div class="spec-grid">
+
+    <div class="spec-card c-blue">
+      <div class="sc-top">
+        <div class="sc-icon">🐍</div>
+        <div class="sc-meta">
+          <div class="sc-name">Python</div>
+          <div class="sc-version">Version 3.11+ · Open Source · PSF License</div>
+          <div class="sc-badges"><span class="badge b-blue">Core Language</span><span class="badge b-dark">Backend</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Primary programming language for the entire MIDGUARD backend — all security logic, API handling, database operations, and threat detection are written in Python.</div></div>
+        <div class="purpose-block">
+          <div class="pb-label">Why Python?</div>
+          <div class="pb-text">Python is the <b>dominant language in AI/ML</b> — all major AI security libraries (LLM Guard, spaCy, Transformers) are Python-first. Its <b>async support</b> via asyncio allows the gateway to handle thousands of simultaneous human-to-agent requests without blocking. Python 3.11 delivers a 25% performance improvement over 3.10, reducing per-request latency across every user interaction.</div>
+        </div>
+        <div class="why-block"><div class="why-label">Used In</div><div class="why-text">All 5 security layers — Auth, Policy Engine, Threat Detection, Enforcement, Output Filter, Egress Monitor, Audit Logger, SOC Dashboard Backend</div></div>
+      </div>
+    </div>
+
+    <div class="spec-card c-green">
+      <div class="sc-top">
+        <div class="sc-icon">⚡</div>
+        <div class="sc-meta">
+          <div class="sc-name">FastAPI</div>
+          <div class="sc-version">v0.111+ · Open Source · MIT License</div>
+          <div class="sc-badges"><span class="badge b-green">API Framework</span><span class="badge b-dark">Gateway Server</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">The web framework powering the MIDGUARD server — intercepts all incoming HTTP requests from human users, routes them through the full security pipeline, and returns allow/block responses in real time.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--green2);">
+          <div class="pb-label">Why FastAPI?</div>
+          <div class="pb-text">FastAPI is <b>3× faster than Flask</b> and supports <b>native async/await</b> — critical for a middleware that must intercept every human-to-AI request in under 100ms without the user noticing. Built-in <b>dependency injection</b> makes adding auth middleware and security checks clean and fully testable. Auto-generated Swagger docs speed up development and panel demonstrations.</div>
+        </div>
+        <div class="why-block"><div class="why-label">Used In</div><div class="why-text">gateway/main.py · gateway/routes.py · All API endpoints and security middleware registration</div></div>
+      </div>
+    </div>
+
+    <div class="spec-card c-red">
+      <div class="sc-top">
+        <div class="sc-icon">🛡️</div>
+        <div class="sc-meta">
+          <div class="sc-name">LLM Guard</div>
+          <div class="sc-version">v0.3+ · Open Source · MIT License</div>
+          <div class="sc-badges"><span class="badge b-red">Threat Detection</span><span class="badge b-red">Most Critical</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">The AI-powered threat scanner that detects prompt injection, jailbreak attempts, and PII in human inputs — and dangerous or non-compliant content in AI outputs before they reach the user. The core intelligence engine of MIDGUARD.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--red2);">
+          <div class="pb-label">Why LLM Guard?</div>
+          <div class="pb-text">LLM Guard is purpose-built for <b>GenAI security</b> — it understands natural language threats that traditional firewalls miss completely. Provides <b>20+ built-in scanners</b> covering the OWASP Top 10 for LLMs. Runs <b>entirely locally</b> — no human message data is ever sent to an external API, ensuring full data privacy compliance. No comparable open-source alternative exists for this threat coverage.</div>
+        </div>
+        <div class="why-block"><div class="why-label">Scanners Used</div><div class="why-text">PromptInjection · BanTopics · PII · Toxicity · Relevance · Sensitive · Hallucination (output-side)</div></div>
+      </div>
+    </div>
+
+    <div class="spec-card c-teal">
+      <div class="sc-top">
+        <div class="sc-icon">🗄️</div>
+        <div class="sc-meta">
+          <div class="sc-name">PostgreSQL</div>
+          <div class="sc-version">v15+ · Open Source · PostgreSQL License</div>
+          <div class="sc-badges"><span class="badge b-teal">Database</span><span class="badge b-dark">Audit Spine</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">The central Audit Database — permanently records every human request, AI agent interaction, security decision, threat score, and policy violation. Single forensic source of truth powering the SOC Admin Dashboard.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--teal2);">
+          <div class="pb-label">Why PostgreSQL?</div>
+          <div class="pb-text">ACID-compliant transactions guarantee <b>no audit event is ever lost</b>, even during crashes. JSONB columns allow flexible storage of varying threat metadata per event type. Built-in <b>row-level security</b> makes it GDPR and HIPAA audit compliant. Proven to scale to <b>billions of rows</b> with proper indexing — critical as agent count grows from 100 to 1 million.</div>
+        </div>
+        <div class="why-block"><div class="why-label">Key Tables</div><div class="why-text">audit_log · agents · policy_violations · threat_events · egress_logs</div></div>
+      </div>
+    </div>
+
+    <div class="spec-card c-orange">
+      <div class="sc-top">
+        <div class="sc-icon">🔗</div>
+        <div class="sc-meta">
+          <div class="sc-name">SQLAlchemy</div>
+          <div class="sc-version">v2.0+ · Open Source · MIT License</div>
+          <div class="sc-badges"><span class="badge b-orange">ORM</span><span class="badge b-dark">Database Layer</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Object-Relational Mapper — allows all MIDGUARD Python components to interact with PostgreSQL using Python objects instead of raw SQL, making database operations safer, faster to write, and fully testable.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--orange2);">
+          <div class="pb-label">Why SQLAlchemy?</div>
+          <div class="pb-text">SQLAlchemy 2.0 introduces <b>native async support</b> — the gateway logs audit events to the database without blocking any active human-to-AI request. Its <b>type-safe query builder</b> prevents SQL injection vulnerabilities (critical for a security product to avoid the irony of being exploited). Works seamlessly with Alembic for <b>zero-downtime schema migrations</b> on live audit data.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-purple">
+      <div class="sc-top">
+        <div class="sc-icon">✅</div>
+        <div class="sc-meta">
+          <div class="sc-name">Pydantic</div>
+          <div class="sc-version">v2.0+ · Open Source · MIT License</div>
+          <div class="sc-badges"><span class="badge b-purple">Validation</span><span class="badge b-dark">Schema Enforcement</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Validates and type-checks all data entering MIDGUARD — ensures malformed or incomplete requests from human-facing applications are rejected at schema level before any security logic runs.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--purple2);">
+          <div class="pb-label">Why Pydantic?</div>
+          <div class="pb-text">For a security gateway, <b>strict input validation is the outermost defence</b>. Pydantic enforces exact types on all request fields — a client cannot submit a request with missing or incorrect field types. Pydantic v2 is written in <b>Rust</b>, making validation 5–50× faster than v1 — contributing under 1ms to the total pipeline, remaining invisible to the end user.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-red">
+      <div class="sc-top">
+        <div class="sc-icon">⚡</div>
+        <div class="sc-meta">
+          <div class="sc-name">Redis</div>
+          <div class="sc-version">v7+ · Open Source · BSD License</div>
+          <div class="sc-badges"><span class="badge b-red">Cache</span><span class="badge b-dark">Rate Limiting</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">In-memory store for two critical functions — rate limiting (tracking request counts per agent per minute) and API key caching (eliminating PostgreSQL lookups on every incoming human request).</div></div>
+        <div class="purpose-block" style="--accent-color:var(--red2);">
+          <div class="pb-label">Why Redis?</div>
+          <div class="pb-text">Rate limiting requires <b>sub-millisecond atomic counter increments</b> — Redis operates entirely in RAM at 1M+ operations/second. Without Redis, every auth check hits PostgreSQL, creating a bottleneck under high concurrent load. Redis also enables <b>horizontal scaling</b> — all MIDGUARD gateway instances share one Redis instance for consistent, race-condition-free rate limiting across the cluster.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-gold">
+      <div class="sc-top">
+        <div class="sc-icon">📦</div>
+        <div class="sc-meta">
+          <div class="sc-name">Alembic</div>
+          <div class="sc-version">v1.13+ · Open Source · MIT License</div>
+          <div class="sc-badges"><span class="badge b-gold">DB Migrations</span><span class="badge b-dark">Schema Versioning</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Database schema migration tool — safely tracks and applies changes to the PostgreSQL audit schema over time without dropping any tables or losing existing forensic security records.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--gold2);">
+          <div class="pb-label">Why Alembic?</div>
+          <div class="pb-text">An audit database must <b>never be dropped and recreated</b> — it holds irreplaceable security history from every human-to-AI interaction. Alembic applies schema changes to a <b>live production database</b> safely, with full rollback capability if the migration fails. Every schema change is version-controlled alongside the Python source code, ensuring the full audit trail remains intact and traceable.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ HARDWARE ══ -->
+<div id="sec-hardware" class="section">
+  <div class="section-intro">
+    <div class="si-left">
+      <h2>Hardware Specifications</h2>
+      <p>Minimum and recommended hardware requirements for development, testing, and production deployment of MIDGUARD across all three scale tiers — from MVP to enterprise.</p>
+    </div>
+    <div class="si-stat"><div class="ss-num">3</div><div class="ss-label">Deployment Tiers</div></div>
+  </div>
+
+  <div class="spec-divider">Development &amp; Testing Environment</div>
+  <table class="hw-table">
+    <thead><tr><th>Component</th><th>Minimum Requirement</th><th>Recommended</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Processor (CPU)</td><td>Intel Core i5 / AMD Ryzen 5, 4 cores, 2.5 GHz</td><td>Intel Core i7 / AMD Ryzen 7, 8 cores, 3.5 GHz</td><td>x86-64 architecture required</td></tr>
+      <tr><td>RAM (Memory)</td><td>8 GB DDR4</td><td>16 GB DDR4 or higher</td><td>LLM Guard models load ~4 GB into RAM</td></tr>
+      <tr><td>Storage (Disk)</td><td>50 GB HDD</td><td>100 GB SSD (NVMe preferred)</td><td>SSD mandatory for PostgreSQL I/O performance</td></tr>
+      <tr><td>GPU (Optional)</td><td>Not required — CPU inference supported</td><td>NVIDIA GTX 1660 / RTX 3060, 4 GB VRAM</td><td>Accelerates LLM Guard transformer inference 3–5×</td></tr>
+      <tr><td>Network Interface</td><td>100 Mbps Ethernet / Wi-Fi</td><td>1 Gbps Ethernet</td><td>Low latency critical for real-time gateway response</td></tr>
+      <tr><td>Operating System</td><td>Ubuntu 22.04 LTS / Windows 10 with WSL2</td><td>Ubuntu 22.04 LTS / 24.04 LTS</td><td>Linux preferred for Docker and Python compatibility</td></tr>
+    </tbody>
+  </table>
+
+  <div class="spec-divider">Production Deployment — MIDGUARD Scale Tiers</div>
+  <table class="hw-table">
+    <thead><tr><th>Scale Tier</th><th>Agents Supported</th><th>Server Specification</th><th>Infrastructure Stack</th></tr></thead>
+    <tbody>
+      <tr><td>MVP · Single Instance</td><td>Up to 1,000 agents</td><td>4 vCPU · 16 GB RAM · 100 GB SSD</td><td>Single VPS / Cloud VM (AWS t3.xlarge or equivalent)</td></tr>
+      <tr><td>Mid Scale · + Redis Cache</td><td>Up to 10,000 agents</td><td>8 vCPU · 32 GB RAM · 500 GB SSD</td><td>3 MIDGUARD instances + Nginx Load Balancer + Redis Cluster</td></tr>
+      <tr><td>Enterprise · + Kubernetes</td><td>Up to 1,000,000 agents</td><td>Auto-scaling pods · Managed DB cluster</td><td>Kubernetes (EKS/GKE) + Apache Kafka + PostgreSQL Read Replicas</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══ ALGORITHMS ══ -->
+<div id="sec-algorithms" class="section">
+  <div class="section-intro">
+    <div class="si-left">
+      <h2>Algorithms &amp; Methods</h2>
+      <p>Core algorithms, detection methods, and processing techniques powering MIDGUARD's security intelligence. Each is chosen to address a specific GenAI attack vector in the human-to-AI request pipeline.</p>
+    </div>
+    <div class="si-stat"><div class="ss-num">7</div><div class="ss-label">Core Algorithms</div></div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">01</div>
+      <div style="flex:1;">
+        <div class="algo-title">Transformer-based Prompt Injection Detection</div>
+        <div class="algo-sub">Deep Learning · NLP · Binary Sequence Classification · DistilBERT</div>
+      </div>
+      <span class="badge b-red">Most Critical</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">Uses a fine-tuned <b>BERT-based transformer model</b> (distilbert-base-uncased, fine-tuned on prompt injection datasets) to classify whether a human's input contains injection patterns. The model converts text into token embeddings, processes them through multi-head attention layers, and outputs a <b>threat probability score (0.0–1.0)</b>. Scores above 0.7 trigger an immediate BLOCK decision in the Enforcement Layer.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">Simple keyword matching fails against <b>obfuscated injections</b> — attackers deliberately misspell or rephrase attack phrases. Transformer models understand <b>semantic intent</b>, not just literal words. They detect novel patterns never seen before by recognising the structural goal of the prompt — making MIDGUARD robust against zero-day injection attacks that no static rule file could cover.</div>
+      </div>
+      <div style="grid-column:1/-1;">
+        <div class="ab-label">Processing Pipeline</div>
+        <div class="steps">
+          <div class="step-item"><div class="step-n">1</div>Human input text is tokenized into subword tokens using WordPiece tokenizer</div>
+          <div class="step-item"><div class="step-n">2</div>Tokens passed through 6-layer DistilBERT with 768-dimensional multi-head attention</div>
+          <div class="step-item"><div class="step-n">3</div>[CLS] token embedding extracted and passed through a binary classification head</div>
+          <div class="step-item"><div class="step-n">4</div>Sigmoid activation outputs injection probability score between 0.0 and 1.0</div>
+          <div class="step-item"><div class="step-n">5</div>Score forwarded to Enforcement Layer — BLOCK if score &gt; 0.7, ALLOW otherwise</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">02</div>
+      <div style="flex:1;">
+        <div class="algo-title">Named Entity Recognition (NER) for PII Detection</div>
+        <div class="algo-sub">spaCy · Statistical NLP · Entity Extraction · Regex Hybrid Pipeline</div>
+      </div>
+      <span class="badge b-purple">Privacy</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">Uses <b>spaCy's en_core_web_lg NER model</b> trained on the OntoNotes corpus to identify named entities (PERSON, ORG, GPE) combined with <b>regex pattern matching</b> for structured PII — credit card numbers (with Luhn algorithm validation), email addresses, phone numbers, SSNs, Aadhaar numbers, and PAN card numbers. Both layers run in parallel and results are merged before the BLOCK decision.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">Two-layer detection catches both <b>structured PII</b> (regex: credit card patterns, email formats) and <b>unstructured PII</b> (NER: "My name is Arjun Sharma" — the name is PII but has no fixed regex pattern). Using only regex misses contextual personal data; using only NER misses structured formats. The <b>combined approach</b> maximises detection coverage while minimising false positives on legitimate user requests.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">03</div>
+      <div style="flex:1;">
+        <div class="algo-title">Rule-based Policy Evaluation Engine</div>
+        <div class="algo-sub">Pattern Matching · YAML Domain-Specific Language · Priority-ordered Decision Tree</div>
+      </div>
+      <span class="badge b-blue">Policy Core</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">A deterministic rule engine loads security policies from <b>YAML configuration files</b> and evaluates each incoming human request against three ordered rule sets — Input Rules (substring or regex matching on prompt text), Action Rules (exact match on action field against a blocklist), and Network Rules (domain suffix matching on target URLs). Rules evaluate in priority order — the first violation triggers an immediate BLOCK with a human-readable reason, never reaching the AI agent.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">Rule-based systems are <b>100% deterministic and fully auditable</b> — a compliance officer can read the YAML file and understand exactly why any user request was blocked, with no ML black-box uncertainty. Rules evaluate in <b>O(n) time</b> — incredibly fast regardless of rule count, adding under 1ms to the gateway pipeline. Security teams can update rules for new threats <b>without touching any Python code</b>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">04</div>
+      <div style="flex:1;">
+        <div class="algo-title">Semantic Similarity for Hallucination Detection</div>
+        <div class="algo-sub">Cosine Similarity · Sentence Transformers · Faithfulness Scoring · NLI Entailment</div>
+      </div>
+      <span class="badge b-teal">Output Filter</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">Encodes both the <b>source context</b> (data provided to the AI agent) and the <b>AI agent's response</b> using Sentence-BERT (all-MiniLM-L6-v2). Computes <b>cosine similarity</b> between the two vector embeddings. A faithfulness score below 0.45 indicates the response contains claims not grounded in the source — flagged as a hallucination and blocked from reaching the human user. Critical claims are further verified via NLI entailment scoring to detect direct factual contradictions.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">Traditional keyword checks cannot detect hallucinations — an AI might say "the dosage is 2000mg" when the source says "500mg." Only <b>semantic vector comparison</b> catches this contradiction without knowing what to look for in advance. Sentence transformers deliver this in <b>~20ms inference time</b>, making the output filter practically invisible to the human user while protecting them from potentially dangerous AI-generated misinformation.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">05</div>
+      <div style="flex:1;">
+        <div class="algo-title">Token Bucket Algorithm for Rate Limiting</div>
+        <div class="algo-sub">Redis · Sliding Window Counter · Distributed Atomic Operations</div>
+      </div>
+      <span class="badge b-orange">Auth Layer</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">Each AI agent has a <b>token bucket stored in Redis</b> — a counter holding up to N tokens (max requests per minute). Each incoming human-initiated request consumes one token. Tokens refill at a constant rate (N ÷ 60 per second). When the bucket empties, all further requests receive HTTP 429 Too Many Requests until tokens replenish. The <b>sliding window variant</b> uses a Redis sorted set with timestamps for more accurate burst detection across rolling 60-second windows.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">Token bucket is the <b>industry standard for API rate limiting</b>, used by Stripe, Cloudflare, and AWS API Gateway. Unlike fixed-window counters, it handles <b>legitimate burst traffic gracefully</b> — an agent that was quiet for 30 seconds can make a small burst of requests without being penalised. Redis atomic INCR + EXPIRE operations make this <b>race-condition-free</b> even when multiple MIDGUARD instances run simultaneously behind a load balancer.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">06</div>
+      <div style="flex:1;">
+        <div class="algo-title">HMAC-SHA256 for API Key Authentication</div>
+        <div class="algo-sub">Cryptography · Hash-based Message Authentication Code · Constant-time Comparison</div>
+      </div>
+      <span class="badge b-gold">Cryptography</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">API keys are <b>never stored in plain text</b>. During key creation, the key is hashed using HMAC-SHA256 with a server-side secret salt — only the resulting hash is stored in PostgreSQL. On every incoming request, the presented key is re-hashed and compared against the stored hash using <b>constant-time comparison</b>, preventing timing-based attacks. JWT tokens for the SOC Dashboard use RS256 (RSA + SHA256) for stateless, scalable admin session verification across all MIDGUARD instances.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">If the PostgreSQL database is ever breached, plain-text keys would give attackers full control over all AI agents. <b>HMAC hashing makes stolen hashes completely useless</b> — the original key cannot be mathematically recovered from the hash. Constant-time string comparison prevents <b>timing side-channel attacks</b> where an attacker measures response delays to guess valid keys character by character — a documented real-world attack class against naive implementations.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="algo-card">
+    <div class="algo-header">
+      <div class="algo-num">07</div>
+      <div style="flex:1;">
+        <div class="algo-title">Parallel Processing Pipeline with AsyncIO</div>
+        <div class="algo-sub">Concurrent Execution · Python AsyncIO · Non-blocking Background Task Queue</div>
+      </div>
+      <span class="badge b-green">Performance</span>
+    </div>
+    <div class="algo-body">
+      <div>
+        <div class="ab-label">How It Works</div>
+        <div class="ab-text">The Policy Engine and Threat Detection Module run <b>concurrently using asyncio.gather()</b> — both start simultaneously when a human request arrives, and the Enforcement Layer awaits both results before making its final decision. Total added latency becomes max(policy_time, threat_time) rather than their sum. The audit logger runs as a <b>FastAPI background task</b> — the HTTP response returns to the client immediately while the database write completes asynchronously afterward, completely invisible to the user.</div>
+      </div>
+      <div>
+        <div class="ab-label">Why This Method</div>
+        <div class="ab-text">Sequential processing: Policy (~5ms) + Threat (~30ms) = 35ms added to every human-to-AI request. Parallel processing: max(5ms, 30ms) = <b>30ms — a 14% latency reduction on the most user-visible path</b>. At 1,000 requests/second, this saves 5,000ms of cumulative processing time per second. Background audit logging ensures the database write <b>never adds to user-perceived response time</b>, keeping MIDGUARD invisible while remaining fully active.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ TOOLS ══ -->
+<div id="sec-tools" class="section">
+  <div class="section-intro">
+    <div class="si-left">
+      <h2>Tools &amp; Technologies</h2>
+      <p>Development tools, DevOps infrastructure, observability stack, and testing frameworks used to build, deploy, test, and operate MIDGUARD in both development and production environments.</p>
+    </div>
+    <div class="si-stat"><div class="ss-num">10</div><div class="ss-label">Tools &amp; Technologies</div></div>
+  </div>
+
+  <div class="spec-divider">DevOps &amp; Infrastructure</div>
+  <div class="spec-grid">
+
+    <div class="spec-card c-teal">
+      <div class="sc-top">
+        <div class="sc-icon">🐳</div>
+        <div class="sc-meta">
+          <div class="sc-name">Docker &amp; Docker Compose</div>
+          <div class="sc-version">Docker v25+ · Compose v2+ · Open Source · Apache 2.0</div>
+          <div class="sc-badges"><span class="badge b-teal">Containerization</span><span class="badge b-dark">DevOps</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Packages the complete MIDGUARD system — gateway, PostgreSQL, Redis, Prometheus, and Grafana — into isolated containers. A single <b>docker-compose up</b> command starts the full middleware stack on any machine.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--teal2);">
+          <div class="pb-label">Why Docker?</div>
+          <div class="pb-text">Eliminates environment-specific failures. The <b>same Docker image</b> runs identically on a developer laptop, test server, and production cloud instance. Containers are fully isolated — a crash in the SOC dashboard never affects the live MIDGUARD security pipeline. Essential for a security middleware where <b>reliability and deployment reproducibility</b> are non-negotiable requirements.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-orange">
+      <div class="sc-top">
+        <div class="sc-icon">📊</div>
+        <div class="sc-meta">
+          <div class="sc-name">Prometheus</div>
+          <div class="sc-version">v2.50+ · Open Source · Apache 2.0</div>
+          <div class="sc-badges"><span class="badge b-orange">Metrics</span><span class="badge b-dark">Observability</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Scrapes and stores time-series metrics from MIDGUARD — requests per second, block rate, threat score distributions, response latency percentiles (p50, p95, p99), and system resource usage across all gateway instances.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--orange2);">
+          <div class="pb-label">Why Prometheus?</div>
+          <div class="pb-text">Industry standard for cloud-native metrics collection. Its <b>pull-based model</b> means adding a new metric to MIDGUARD requires zero infrastructure changes — just expose it. PromQL enables complex alert conditions like <b>"alert if block rate exceeds 15% sustained for 5 minutes"</b> — essential for proactive security incident detection without constant human monitoring.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-orange">
+      <div class="sc-top">
+        <div class="sc-icon">📈</div>
+        <div class="sc-meta">
+          <div class="sc-name">Grafana</div>
+          <div class="sc-version">v10+ · Open Source · AGPL-3.0</div>
+          <div class="sc-badges"><span class="badge b-orange">Dashboards</span><span class="badge b-dark">Visualization</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Visualizes Prometheus metrics as real-time operational dashboards — threat trend graphs, per-agent block rate charts, gateway latency heatmaps, and system health panels visible to the security operations team.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--orange2);">
+          <div class="pb-label">Why Grafana?</div>
+          <div class="pb-text">Connects directly to Prometheus with zero configuration. Pre-built dashboard templates exist for FastAPI and PostgreSQL — <b>saving multiple days of dashboard development</b> effort. Its alerting system sends SMS or email when threat levels spike, enabling <b>24/7 automated security monitoring</b> without a human watching the screen around the clock.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-blue">
+      <div class="sc-top">
+        <div class="sc-icon">🐙</div>
+        <div class="sc-meta">
+          <div class="sc-name">Git &amp; GitHub</div>
+          <div class="sc-version">Git v2.40+ · GitHub Free Tier</div>
+          <div class="sc-badges"><span class="badge b-blue">Version Control</span><span class="badge b-dark">Source Hosting</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Source code version control and public project hosting. Every MIDGUARD code change is tracked with descriptive commit messages. GitHub Actions can automate running tests on every push to the main branch.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--blue2);">
+          <div class="pb-label">Why GitHub?</div>
+          <div class="pb-text">Git provides a <b>complete history of every change</b> — if a vulnerability is introduced, the exact commit is identifiable within minutes. GitHub makes the project <b>directly presentable to panel evaluators</b> — they can read the README, browse the professional file structure, and review code quality without needing to run anything locally on their own machine.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="spec-divider">Testing &amp; Quality Assurance</div>
+  <div class="spec-grid">
+
+    <div class="spec-card c-green">
+      <div class="sc-top">
+        <div class="sc-icon">🧪</div>
+        <div class="sc-meta">
+          <div class="sc-name">Pytest + pytest-cov</div>
+          <div class="sc-version">pytest v8+ · pytest-cov v5+ · Open Source · MIT</div>
+          <div class="sc-badges"><span class="badge b-green">Unit Testing</span><span class="badge b-green">Coverage Report</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Automated testing framework — runs all unit tests, integration tests, and the 5 live attack simulation scenarios. pytest-cov generates a code coverage report showing what percentage of MIDGUARD is verified by tests.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--green2);">
+          <div class="pb-label">Why Pytest?</div>
+          <div class="pb-text">For a <b>security-critical middleware</b>, automated tests are mandatory, not optional. Pytest runs 30+ real attack scenarios in seconds before every demo — proving MIDGUARD still correctly blocks all threats after any code change. A <b>code coverage report above 80%</b> demonstrates professional engineering discipline and gives the panel measurable confidence in the implementation's correctness.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-orange">
+      <div class="sc-top">
+        <div class="sc-icon">📬</div>
+        <div class="sc-meta">
+          <div class="sc-name">Postman</div>
+          <div class="sc-version">v10+ · Free Tier Available</div>
+          <div class="sc-badges"><span class="badge b-orange">API Testing</span><span class="badge b-dark">Panel Demo Tool</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">GUI-based HTTP client for manually sending requests to the running MIDGUARD gateway and inspecting responses. Pre-saved attack collections enable one-click execution of each attack scenario during the live panel demonstration.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--orange2);">
+          <div class="pb-label">Why Postman?</div>
+          <div class="pb-text">During the <b>live panel demonstration</b>, typing curl commands in a terminal looks unprofessional and risks errors under pressure. Postman provides a clean GUI where you select a pre-saved attack request, click Send, and the panel sees the BLOCK/ALLOW decision clearly formatted with threat score and reason. <b>Zero typing required during the demo</b> — maximum control, minimum risk.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="spec-divider">Development Environment</div>
+  <div class="spec-grid triple">
+
+    <div class="spec-card c-blue">
+      <div class="sc-top">
+        <div class="sc-icon">💻</div>
+        <div class="sc-meta">
+          <div class="sc-name">VS Code</div>
+          <div class="sc-version">v1.88+ · Free · MIT License</div>
+          <div class="sc-badges"><span class="badge b-blue">IDE</span><span class="badge b-dark">Code Editor</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Primary editor for the entire MIDGUARD codebase — Python security layers, YAML policy configs, Dockerfiles, SQL migration scripts, and the SOC dashboard HTML are all authored here.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--blue2);">
+          <div class="pb-label">Why VS Code?</div>
+          <div class="pb-text">The <b>Python extension</b> provides IntelliSense, real-time linting, and integrated debugging with breakpoints directly in the security logic. The <b>Docker extension</b> shows running containers and live logs without leaving the editor. Free, cross-platform, used by over 70% of professional developers worldwide.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-purple">
+      <div class="sc-top">
+        <div class="sc-icon">🌐</div>
+        <div class="sc-meta">
+          <div class="sc-name">OpenTelemetry SDK</div>
+          <div class="sc-version">v1.24+ · Open Source · Apache 2.0</div>
+          <div class="sc-badges"><span class="badge b-purple">Tracing</span><span class="badge b-dark">Observability</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">Instruments MIDGUARD to emit distributed traces — tracking each human request's full journey through every security layer with precise per-layer timing for latency analysis and bottleneck identification.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--purple2);">
+          <div class="pb-label">Why OpenTelemetry?</div>
+          <div class="pb-text">The <b>vendor-neutral industry standard</b> for distributed tracing across microservices. A single trace shows exactly how long each MIDGUARD security layer took for a specific request — invaluable for finding which layer introduces latency spikes under load. Integrates with <b>Jaeger</b> for trace visualization alongside Grafana metric dashboards.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-card c-green">
+      <div class="sc-top">
+        <div class="sc-icon">🔑</div>
+        <div class="sc-meta">
+          <div class="sc-name">Python-Jose + Passlib</div>
+          <div class="sc-version">python-jose v3+ · passlib v1.7+ · Open Source · MIT</div>
+          <div class="sc-badges"><span class="badge b-green">Cryptography</span><span class="badge b-dark">Auth Security</span></div>
+        </div>
+      </div>
+      <div class="sc-body">
+        <div class="sc-row"><div class="sc-label">Purpose</div><div class="sc-val">JWT token creation and stateless verification for SOC Dashboard sessions (python-jose), and secure HMAC-based API key hashing with bcrypt (passlib) for the MIDGUARD Authentication and Identity Layer.</div></div>
+        <div class="purpose-block" style="--accent-color:var(--green2);">
+          <div class="pb-label">Why These Libraries?</div>
+          <div class="pb-text">The <b>FastAPI-recommended cryptography stack</b> — battle-tested and actively maintained by the security community. Passlib's bcrypt implementation is <b>OWASP-compliant</b>, using adaptive hashing that automatically becomes computationally slower as hardware improves — future-proofing the MIDGUARD authentication layer against brute-force attacks for many years without code changes.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+function showTab(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

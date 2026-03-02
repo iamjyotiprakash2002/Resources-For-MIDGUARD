@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIDGUARD SOC Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Barlow:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #020409;
+    --bg1:     #070d14;
+    --bg2:     #0c1420;
+    --bg3:     #111c2e;
+    --border:  rgba(0,200,255,0.08);
+    --border2: rgba(0,200,255,0.18);
+    --cyan:    #00c8ff;
+    --green:   #00ff9d;
+    --red:     #ff3b6b;
+    --yellow:  #ffc107;
+    --orange:  #ff6b35;
+    --purple:  #a855f7;
+    --text:    #c8d6e8;
+    --muted:   #4a6080;
+    --bright:  #ffffff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+  }
+
+  /* ── TOP BAR ─────────────────────────────────────────────────────────── */
+  .topbar {
+    flex-shrink: 0;
+    height: 52px;
+    background: var(--bg1);
+    border-bottom: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.5rem;
+    position: relative;
+  }
+  .topbar::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: .4;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .logo-hex {
+    width: 28px; height: 28px;
+    background: var(--cyan); clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    animation: pulse-hex 2s ease-in-out infinite;
+  }
+  @keyframes pulse-hex {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.7; transform:scale(.95); }
+  }
+  .logo-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .95rem; font-weight: 600; color: var(--cyan);
+    letter-spacing: .1em;
+  }
+  .logo-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .55rem; color: var(--muted); letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+
+  .topbar-center {
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .status-pill {
+    display: flex; align-items: center; gap: .5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+    padding: .3rem .75rem; border-radius: 2px;
+  }
+  .status-pill.online {
+    background: rgba(0,255,157,.08);
+    border: 1px solid rgba(0,255,157,.2);
+    color: var(--green);
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .topbar-clock {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .75rem; color: var(--muted); letter-spacing: .1em;
+  }
+
+  .threat-level {
+    display: flex; align-items: center; gap: .5rem;
+    font-family: 'IBM Plex Mono', monospace; font-size: .65rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: .3rem .75rem;
+    border: 1px solid rgba(255,59,107,.3);
+    background: rgba(255,59,107,.06);
+    color: var(--red);
+  }
+  .threat-level-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: blink 1s ease-in-out infinite; }
+
+  /* ── STAT BAR ────────────────────────────────────────────────────────── */
+  .statbar {
+    flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg1);
+  }
+  .stat-cell {
+    padding: .75rem 1.25rem;
+    border-right: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-cell::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .stat-cell.total::before   { background: var(--cyan); }
+  .stat-cell.blocked::before { background: var(--red); }
+  .stat-cell.allowed::before { background: var(--green); }
+  .stat-cell.quar::before    { background: var(--yellow); }
+  .stat-cell.rate::before    { background: var(--orange); }
+  .stat-cell.agents::before  { background: var(--purple); }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .55rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: .3rem;
+  }
+  .stat-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.5rem; font-weight: 600; color: var(--bright);
+    transition: all .3s;
+  }
+  .stat-cell.blocked .stat-value { color: var(--red); }
+  .stat-cell.allowed .stat-value { color: var(--green); }
+  .stat-cell.quar .stat-value    { color: var(--yellow); }
+  .stat-cell.rate .stat-value    { color: var(--orange); }
+  .stat-cell.agents .stat-value  { color: var(--purple); }
+
+  /* ── MAIN GRID ───────────────────────────────────────────────────────── */
+  .main-grid {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: 1fr 220px;
+    gap: 1px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .panel {
+    background: var(--bg1);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    flex-shrink: 0;
+    padding: .6rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg2);
+  }
+  .panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .panel-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: .55rem;
+    padding: .15rem .5rem; border-radius: 1px;
+    background: rgba(0,200,255,.1); border: 1px solid rgba(0,200,255,.2);
+    color: var(--cyan); letter-spacing: .1em;
+  }
+
+  /* ── LIVE FEED ───────────────────────────────────────────────────────── */
+  .live-feed {
+    grid-row: 1; grid-column: 1;
+  }
+
+  .feed-header-row {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 80px 90px 100px 80px 160px 1fr 100px;
+    padding: .4rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .feed-col-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .52rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .feed-body {
+    flex: 1; overflow-y: auto; min-height: 0;
+  }
+  .feed-body::-webkit-scrollbar { width: 2px; }
+  .feed-body::-webkit-scrollbar-thumb { background: var(--cyan); }
+
+  .feed-row {
+    display: grid;
+    grid-template-columns: 80px 90px 100px 80px 160px 1fr 100px;
+    padding: .45rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace; font-size: .68rem;
+    transition: background .2s;
+    animation: slideIn .3s ease both;
+  }
+  .feed-row:hover { background: var(--bg2); }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .feed-time { color: var(--muted); }
+  .feed-agent { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-decision { font-weight: 600; }
+  .feed-decision.ALLOW      { color: var(--green); }
+  .feed-decision.BLOCK      { color: var(--red); }
+  .feed-decision.QUARANTINE { color: var(--yellow); }
+
+  .feed-score { color: var(--text); }
+  .feed-score.high   { color: var(--red); }
+  .feed-score.medium { color: var(--yellow); }
+  .feed-score.low    { color: var(--green); }
+
+  .feed-attack {
+    padding: .1rem .4rem; border-radius: 1px;
+    font-size: .55rem; letter-spacing: .08em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .attack-injection { background: rgba(255,59,107,.15); color: var(--red); }
+  .attack-pii       { background: rgba(168,85,247,.15); color: var(--purple); }
+  .attack-jailbreak { background: rgba(255,193,7,.12); color: var(--yellow); }
+  .attack-toxicity  { background: rgba(255,107,53,.15); color: var(--orange); }
+  .attack-policy    { background: rgba(0,200,255,.1); color: var(--cyan); }
+  .attack-clean     { background: rgba(0,255,157,.08); color: var(--green); }
+
+  .feed-prompt {
+    color: var(--muted); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    font-size: .6rem;
+  }
+  .feed-layer { color: var(--muted); font-size: .58rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── RIGHT PANEL — AGENTS ────────────────────────────────────────────── */
+  .agents-panel {
+    grid-row: 1; grid-column: 2;
+    border-left: 1px solid var(--border);
+  }
+  .agent-list { flex: 1; overflow-y: auto; min-height: 0; }
+  .agent-row {
+    padding: .65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    transition: background .2s;
+  }
+  .agent-row:hover { background: var(--bg2); }
+  .agent-name {
+    font-family: 'IBM Plex Mono', monospace; font-size: .7rem;
+    color: var(--bright); margin-bottom: .3rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .agent-meta {
+    display: flex; gap: .75rem; align-items: center;
+  }
+  .agent-stat {
+    font-family: 'IBM Plex Mono', monospace; font-size: .58rem;
+    color: var(--muted);
+  }
+  .agent-stat span { font-weight: 600; }
+  .agent-stat span.r { color: var(--red); }
+  .agent-stat span.g { color: var(--green); }
+  .risk-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: .5rem;
+    letter-spacing: .1em; padding: .1rem .35rem;
+    border-radius: 1px; margin-left: auto;
+  }
+  .risk-HIGH   { background: rgba(255,59,107,.15); color: var(--red); border: 1px solid rgba(255,59,107,.3); }
+  .risk-MEDIUM { background: rgba(255,193,7,.1); color: var(--yellow); border: 1px solid rgba(255,193,7,.25); }
+  .risk-LOW    { background: rgba(0,255,157,.06); color: var(--green); border: 1px solid rgba(0,255,157,.2); }
+
+  /* Progress bar */
+  .mini-bar { height: 2px; background: var(--bg3); border-radius: 1px; margin-top: .35rem; }
+  .mini-bar-fill { height: 100%; border-radius: 1px; transition: width .5s; }
+
+  /* ── BOTTOM LEFT — TIMELINE CHART ────────────────────────────────────── */
+  .timeline-panel {
+    grid-row: 2; grid-column: 1;
+    border-top: 1px solid var(--border);
+  }
+  .chart-wrap { flex: 1; padding: .5rem 1rem; min-height: 0; position: relative; }
+
+  /* ── BOTTOM RIGHT — BREAKDOWN CHART ─────────────────────────────────── */
+  .breakdown-panel {
+    grid-row: 2; grid-column: 2;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+  .donut-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: .5rem; gap: 1rem; min-height: 0; }
+  .donut-chart { width: 130px; height: 130px; flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: .35rem; }
+  .legend-item { display: flex; align-items: center; gap: .4rem; font-family: 'IBM Plex Mono', monospace; font-size: .58rem; color: var(--text); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── NO DATA STATE ───────────────────────────────────────────────────── */
+  .no-data {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--muted); font-family: 'IBM Plex Mono', monospace;
+    font-size: .7rem; text-align: center; gap: .5rem;
+  }
+  .no-data-icon { font-size: 2rem; opacity: .3; }
+  .no-data-hint { font-size: .58rem; opacity: .5; }
+
+  /* Glow effect on new blocked event */
+  @keyframes blockFlash {
+    0%   { box-shadow: inset 0 0 0 1px rgba(255,59,107,.6); }
+    100% { box-shadow: none; }
+  }
+  .feed-row.block-flash { animation: slideIn .3s ease both, blockFlash .8s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-hex"></div>
+    <div>
+      <div class="logo-name">MIDGUARD</div>
+      <div class="logo-sub">Security Operations Centre</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <div class="status-pill online">
+      <div class="status-dot"></div>
+      Gateway Online
+    </div>
+    <div class="threat-level">
+      <div class="threat-level-dot"></div>
+      <span id="threat-level-text">Monitoring Active</span>
+    </div>
+  </div>
+  <div class="topbar-clock" id="clock">--:--:--</div>
+</div>
+
+<!-- STAT BAR -->
+<div class="statbar">
+  <div class="stat-cell total">
+    <div class="stat-label">Total Requests</div>
+    <div class="stat-value" id="stat-total">0</div>
+  </div>
+  <div class="stat-cell blocked">
+    <div class="stat-label">Blocked</div>
+    <div class="stat-value" id="stat-blocked">0</div>
+  </div>
+  <div class="stat-cell allowed">
+    <div class="stat-label">Allowed</div>
+    <div class="stat-value" id="stat-allowed">0</div>
+  </div>
+  <div class="stat-cell quar">
+    <div class="stat-label">Quarantined</div>
+    <div class="stat-value" id="stat-quar">0</div>
+  </div>
+  <div class="stat-cell rate">
+    <div class="stat-label">Block Rate</div>
+    <div class="stat-value" id="stat-rate">0%</div>
+  </div>
+  <div class="stat-cell agents">
+    <div class="stat-label">Active Agents</div>
+    <div class="stat-value" id="stat-agents">0</div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-grid">
+
+  <!-- LIVE EVENT FEED -->
+  <div class="panel live-feed">
+    <div class="panel-header">
+      <span class="panel-title">⬡ Live Event Feed</span>
+      <span class="panel-badge" id="feed-count">0 events</span>
+    </div>
+    <div class="feed-header-row">
+      <span class="feed-col-label">Time</span>
+      <span class="feed-col-label">Agent</span>
+      <span class="feed-col-label">Decision</span>
+      <span class="feed-col-label">Score</span>
+      <span class="feed-col-label">Attack Type</span>
+      <span class="feed-col-label">Prompt Preview</span>
+      <span class="feed-col-label">Layer</span>
+    </div>
+    <div class="feed-body" id="feed-body">
+      <div class="no-data">
+        <div class="no-data-icon">◌</div>
+        <div>Waiting for events...</div>
+        <div class="no-data-hint">Send a request to POST /v1/gateway</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENT PANEL -->
+  <div class="panel agents-panel">
+    <div class="panel-header">
+      <span class="panel-title">◈ Agent Activity</span>
+      <span class="panel-badge" id="agent-count">0 agents</span>
+    </div>
+    <div class="agent-list" id="agent-list">
+      <div class="no-data">
+        <div class="no-data-icon">◌</div>
+        <div>No agents yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREAT TIMELINE CHART -->
+  <div class="panel timeline-panel">
+    <div class="panel-header">
+      <span class="panel-title">◎ Threat Score Timeline</span>
+      <span class="panel-badge">Last 60 points</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="timeline-chart"></canvas>
+    </div>
+  </div>
+
+  <!-- ATTACK BREAKDOWN DOUGHNUT -->
+  <div class="panel breakdown-panel">
+    <div class="panel-header">
+      <span class="panel-title">◑ Attack Breakdown</span>
+      <span class="panel-badge">24h</span>
+    </div>
+    <div class="donut-wrap">
+      <canvas id="donut-chart" class="donut-chart"></canvas>
+      <div class="donut-legend" id="donut-legend"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =============================================================================
+//  MIDGUARD SOC Dashboard — Frontend
+// =============================================================================
+
+const WS_URL  = `ws://${location.hostname}:8080/ws`;
+const API_URL = `http://${location.hostname}:8080`;
+
+let feedCount   = 0;
+let timelineData = { labels: [], scores: [], blocked: [] };
+let donutChart, timelineChart;
+
+// ── Clock ──────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-GB', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Stat counter animation ─────────────────────────────────────────────────
+function animateStat(id, target) {
+  const el = document.getElementById(id);
+  const isPercent = String(target).includes('%');
+  const num = parseFloat(target);
+  const current = parseFloat(el.textContent) || 0;
+  const diff = num - current;
+  if (Math.abs(diff) < 0.01) return;
+  const steps = 12;
+  let step = 0;
+  const interval = setInterval(() => {
+    step++;
+    const val = current + (diff * step / steps);
+    el.textContent = isPercent
+      ? val.toFixed(1) + '%'
+      : Math.round(val);
+    if (step >= steps) {
+      clearInterval(interval);
+      el.textContent = target;
+    }
+  }, 20);
+}
+
+function updateStats(data) {
+  animateStat('stat-total',   data.total);
+  animateStat('stat-blocked', data.blocked);
+  animateStat('stat-allowed', data.allowed);
+  animateStat('stat-quar',    data.quarantined);
+  document.getElementById('stat-rate').textContent   = data.block_rate + '%';
+  document.getElementById('stat-agents').textContent = data.active_agents;
+
+  // Update threat level
+  const rate = data.block_rate;
+  const tl = document.getElementById('threat-level-text');
+  if (rate > 50)      tl.textContent = '⚠ HIGH THREAT ACTIVITY';
+  else if (rate > 20) tl.textContent = '◈ MODERATE THREAT LEVEL';
+  else                tl.textContent = '◎ Monitoring Active';
+}
+
+// ── Feed row builder ───────────────────────────────────────────────────────
+function attackClass(type) {
+  const map = {
+    'Prompt Injection': 'attack-injection',
+    'PII Leak':         'attack-pii',
+    'Jailbreak':        'attack-jailbreak',
+    'Toxicity':         'attack-toxicity',
+    'Policy Rule':      'attack-policy',
+    'Clean':            'attack-clean',
+  };
+  return map[type] || 'attack-clean';
+}
+
+function scoreClass(score) {
+  if (score >= 0.7) return 'high';
+  if (score >= 0.45) return 'medium';
+  return 'low';
+}
+
+function formatTime(isoStr) {
+  if (!isoStr) return '--:--:--';
+  return new Date(isoStr).toLocaleTimeString('en-GB', { hour12: false });
+}
+
+function buildFeedRow(event, isNew = false) {
+  const row = document.createElement('div');
+  row.className = `feed-row${isNew && event.decision === 'BLOCK' ? ' block-flash' : ''}`;
+  row.innerHTML = `
+    <span class="feed-time">${formatTime(event.timestamp)}</span>
+    <span class="feed-agent">${event.agent_name || '—'}</span>
+    <span class="feed-decision ${event.decision}">${event.decision}</span>
+    <span class="feed-score ${scoreClass(event.threat_score)}">${event.threat_score.toFixed(2)}</span>
+    <span><span class="feed-attack ${attackClass(event.attack_type)}">${event.attack_type}</span></span>
+    <span class="feed-prompt">${event.prompt_preview || '—'}</span>
+    <span class="feed-layer">${(event.layer || '').replace('Enforcement Layer — ', '').replace('Policy Engine — ', '')}</span>
+  `;
+  return row;
+}
+
+function addFeedRow(event, prepend = true) {
+  const body = document.getElementById('feed-body');
+
+  // Remove no-data state
+  const noData = body.querySelector('.no-data');
+  if (noData) noData.remove();
+
+  const row = buildFeedRow(event, prepend);
+  if (prepend) {
+    body.insertBefore(row, body.firstChild);
+  } else {
+    body.appendChild(row);
+  }
+
+  feedCount++;
+  document.getElementById('feed-count').textContent = `${feedCount} events`;
+
+  // Keep max 200 rows
+  while (body.children.length > 200) body.removeChild(body.lastChild);
+}
+
+function loadInitialEvents(events) {
+  if (!events.length) return;
+  // Add in reverse so newest is at top
+  [...events].reverse().forEach(e => addFeedRow(e, true));
+}
+
+// ── Agent panel ────────────────────────────────────────────────────────────
+function renderAgents(agents) {
+  const list = document.getElementById('agent-list');
+  list.innerHTML = '';
+
+  if (!agents.length) {
+    list.innerHTML = '<div class="no-data"><div class="no-data-icon">◌</div><div>No agents yet</div></div>';
+    document.getElementById('agent-count').textContent = '0 agents';
+    return;
+  }
+
+  document.getElementById('agent-count').textContent = `${agents.length} agent${agents.length !== 1 ? 's' : ''}`;
+
+  agents.forEach(a => {
+    const blockRate = a.total > 0 ? Math.round(a.blocked / a.total * 100) : 0;
+    const barColor = blockRate > 50 ? 'var(--red)' : blockRate > 20 ? 'var(--yellow)' : 'var(--green)';
+    const row = document.createElement('div');
+    row.className = 'agent-row';
+    row.innerHTML = `
+      <div class="agent-name">${a.name}</div>
+      <div class="agent-meta">
+        <span class="agent-stat">Total: <span>${a.total}</span></span>
+        <span class="agent-stat">Blocked: <span class="r">${a.blocked}</span></span>
+        <span class="agent-stat">OK: <span class="g">${a.allowed}</span></span>
+        <span class="risk-badge risk-${a.risk_level}">${a.risk_level}</span>
+      </div>
+      <div class="mini-bar">
+        <div class="mini-bar-fill" style="width:${blockRate}%; background:${barColor}"></div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ── Charts ─────────────────────────────────────────────────────────────────
+function initCharts() {
+  // Timeline
+  const tCtx = document.getElementById('timeline-chart').getContext('2d');
+  timelineChart = new Chart(tCtx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: 'Threat Score',
+          data: [],
+          borderColor: 'rgba(255,59,107,.8)',
+          backgroundColor: 'rgba(255,59,107,.06)',
+          borderWidth: 1.5,
+          pointRadius: 2,
+          pointBackgroundColor: 'var(--red)',
+          tension: .4,
+          fill: true,
+        },
+        {
+          label: 'Avg Score',
+          data: [],
+          borderColor: 'rgba(0,200,255,.5)',
+          borderWidth: 1,
+          borderDash: [4,4],
+          pointRadius: 0,
+          tension: .4,
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 400 },
+      scales: {
+        x: {
+          ticks: { color: '#4a6080', font: { family: 'IBM Plex Mono', size: 9 }, maxTicksLimit: 10 },
+          grid: { color: 'rgba(0,200,255,0.04)' },
+        },
+        y: {
+          min: 0, max: 1,
+          ticks: { color: '#4a6080', font: { family: 'IBM Plex Mono', size: 9 }, stepSize: .25 },
+          grid: { color: 'rgba(0,200,255,0.04)' },
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0c1420',
+          borderColor: 'rgba(0,200,255,.2)',
+          borderWidth: 1,
+          titleFont: { family: 'IBM Plex Mono' },
+          bodyFont:  { family: 'IBM Plex Mono' },
+        }
+      }
+    }
+  });
+
+  // Donut
+  const dCtx = document.getElementById('donut-chart').getContext('2d');
+  donutChart = new Chart(dCtx, {
+    type: 'doughnut',
+    data: {
+      labels: [],
+      datasets: [{
+        data: [],
+        backgroundColor: [
+          'rgba(255,59,107,.7)',
+          'rgba(168,85,247,.7)',
+          'rgba(255,193,7,.7)',
+          'rgba(255,107,53,.7)',
+          'rgba(0,200,255,.7)',
+          'rgba(0,255,157,.4)',
+        ],
+        borderColor: 'rgba(7,13,20,.8)',
+        borderWidth: 2,
+        hoverOffset: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '72%',
+      animation: { duration: 600 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0c1420',
+          borderColor: 'rgba(0,200,255,.2)',
+          borderWidth: 1,
+          titleFont: { family: 'IBM Plex Mono' },
+          bodyFont:  { family: 'IBM Plex Mono' },
+        }
+      }
+    }
+  });
+}
+
+function updateDonut(breakdown) {
+  const colors = {
+    'Prompt Injection': '#ff3b6b',
+    'PII Leak':         '#a855f7',
+    'Jailbreak':        '#ffc107',
+    'Toxicity':         '#ff6b35',
+    'Policy Rule':      '#00c8ff',
+    'Clean':            '#00ff9d',
+  };
+
+  const labels = Object.keys(breakdown).filter(k => breakdown[k] > 0);
+  const values = labels.map(k => breakdown[k]);
+
+  donutChart.data.labels   = labels;
+  donutChart.data.datasets[0].data = values;
+  donutChart.data.datasets[0].backgroundColor = labels.map(l => colors[l] || '#888');
+  donutChart.update();
+
+  // Legend
+  const legend = document.getElementById('donut-legend');
+  legend.innerHTML = labels.map((l, i) => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${colors[l]}"></div>
+      <span>${l} <span style="color:var(--muted)">(${values[i]})</span></span>
+    </div>
+  `).join('');
+}
+
+function addTimelinePoint(event) {
+  const time   = formatTime(event.timestamp);
+  const score  = event.threat_score;
+  const labels = timelineChart.data.labels;
+  const data0  = timelineChart.data.datasets[0].data;
+  const data1  = timelineChart.data.datasets[1].data;
+
+  labels.push(time);
+  data0.push(score);
+
+  // Rolling average
+  const avg = data0.length > 0
+    ? data0.reduce((a, b) => a + b, 0) / data0.length
+    : 0;
+  data1.push(Math.round(avg * 1000) / 1000);
+
+  // Keep last 60 points
+  if (labels.length > 60) { labels.shift(); data0.shift(); data1.shift(); }
+
+  timelineChart.update('none');
+}
+
+// ── Polling for stats, agents, breakdown ───────────────────────────────────
+async function refreshData() {
+  try {
+    const [statsRes, agentsRes, breakdownRes] = await Promise.all([
+      fetch(`${API_URL}/api/stats`),
+      fetch(`${API_URL}/api/agents`),
+      fetch(`${API_URL}/api/attack-breakdown`),
+    ]);
+    const stats     = await statsRes.json();
+    const agentData = await agentsRes.json();
+    const breakdown = await breakdownRes.json();
+
+    updateStats(stats);
+    renderAgents(agentData.agents || []);
+    if (breakdown.breakdown) updateDonut(breakdown.breakdown);
+  } catch (e) {
+    console.warn('Refresh error:', e);
+  }
+}
+
+// ── WebSocket ──────────────────────────────────────────────────────────────
+function connectWS() {
+  const ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    console.log('SOC Dashboard WebSocket connected');
+    // Send ping every 30s to keep alive
+    setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 30000);
+  };
+
+  ws.onmessage = (e) => {
+    try {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'stats') {
+        updateStats(msg.data);
+      } else if (msg.type === 'initial_events') {
+        loadInitialEvents(msg.events);
+        refreshData();
+      } else if (msg.type === 'new_event') {
+        addFeedRow(msg.event, true);
+        addTimelinePoint(msg.event);
+        // Refresh stats + agents + breakdown on every new event
+        refreshData();
+      }
+    } catch (err) {
+      console.warn('WS parse error:', err);
+    }
+  };
+
+  ws.onclose = () => {
+    console.log('WebSocket closed, reconnecting in 3s...');
+    setTimeout(connectWS, 3000);
+  };
+
+  ws.onerror = (e) => {
+    console.warn('WebSocket error:', e);
+  };
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+initCharts();
+connectWS();
+
+// Refresh data every 10s as fallback (handles case where WS doesn't push)
+setInterval(refreshData, 10000);
+
+// Initial data load
+setTimeout(refreshData, 500);
+</script>
+</body>
+</html>
